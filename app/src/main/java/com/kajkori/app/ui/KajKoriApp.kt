@@ -106,6 +106,7 @@ fun KajKoriApp(vm: KajKoriViewModel = viewModel()) {
     if (state.previewMaintenance || state.remoteConfig.maintenanceMode) {
         MaintenanceScreen(
             config = state.remoteConfig,
+            userBalance = state.currentUser?.availableBalance ?: 0.0,
             isChecking = state.isCheckingRemoteConfig,
             isPreview = state.previewMaintenance,
             onCheckAgain = vm::checkRemoteConfig,
@@ -114,11 +115,23 @@ fun KajKoriApp(vm: KajKoriViewModel = viewModel()) {
         return
     }
 
+    if (state.isDownloadingUpdate || state.previewDownloading) {
+        val prog = state.updateDownloadProgress
+        UpdateDownloadingScreen(
+            versionName = state.remoteConfig.latestVersionName,
+            progressPercent = if (state.isDownloadingUpdate) prog.percent else 68,
+            downloadedLabel = if (state.isDownloadingUpdate) prog.downloadedLabel else "9.7 / 14.2 MB",
+            speedLabel = if (state.isDownloadingUpdate) prog.speedLabel else "3.4 MB/s · ~2s left",
+            onCancel = vm::closeUpdateDownloading
+        )
+        return
+    }
+
     if (state.previewUpdate || (state.remoteConfig.isUpdateAvailable && !state.updateDismissed)) {
         val displayConfig = if (state.previewUpdate && !state.remoteConfig.isUpdateAvailable) {
             state.remoteConfig.copy(
                 latestVersionCode = state.remoteConfig.latestVersionCode + 1,
-                latestVersionName = "1.2.0"
+                latestVersionName = "1.7.0"
             )
         } else {
             state.remoteConfig
@@ -126,18 +139,14 @@ fun KajKoriApp(vm: KajKoriViewModel = viewModel()) {
         UpdateScreen(
             config = displayConfig,
             isPreview = state.previewUpdate,
+            onDownloadNow = {
+                vm.startInAppUpdate(
+                    context = context,
+                    apkUrl = displayConfig.apkDownloadUrl,
+                    versionName = displayConfig.latestVersionName
+                )
+            },
             onLater = vm::dismissUpdatePrompt
-        )
-        return
-    }
-
-    if (state.previewDownloading) {
-        UpdateDownloadingScreen(
-            versionName = state.remoteConfig.latestVersionName,
-            progressPercent = 68,
-            downloadedLabel = "9.7 / 14.2 MB",
-            speedLabel = "3.4 MB/s · ~2s left",
-            onCancel = { vm.setPreviewDownloading(false) }
         )
         return
     }

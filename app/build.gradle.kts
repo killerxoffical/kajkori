@@ -17,15 +17,15 @@ android {
         applicationId = "com.kajkori.app"
         minSdk = 24
         targetSdk = 35
-        versionCode = 6
-        versionName = "1.5.0"
+        versionCode = 7
+        versionName = "1.6.0"
 
         // Live Firebase Google Sign-In Web Client ID from google-services.json (client_type: 3)
         buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"131319363465-bn6aee5qu9o1ru6s0dohpnsi1sjsl9qa.apps.googleusercontent.com\"")
         buildConfigField("String", "CLOUDINARY_CLOUD_NAME", "\"YOUR_CLOUDINARY_CLOUD_NAME\"")
         buildConfigField("String", "CLOUDINARY_UPLOAD_PRESET", "\"YOUR_UNSIGNED_PRESET\"")
-        buildConfigField("String", "R2_VERSION_JSON_URL", "\"https://YOUR_R2_PUBLIC_DOMAIN/version.json\"")
-        buildConfigField("String", "R2_APK_DOWNLOAD_URL", "\"https://YOUR_R2_PUBLIC_DOMAIN/KajKori-latest.apk\"")
+        buildConfigField("String", "R2_VERSION_JSON_URL", "\"https://raw.githubusercontent.com/ngmods503-oss/KajKori/main/version.json\"")
+        buildConfigField("String", "R2_APK_DOWNLOAD_URL", "\"https://github.com/ngmods503-oss/KajKori/releases/latest/download/KajKori-latest.apk\"")
         buildConfigField("Boolean", "USE_FIREBASE_BACKEND", file("google-services.json").exists().toString())
     }
 

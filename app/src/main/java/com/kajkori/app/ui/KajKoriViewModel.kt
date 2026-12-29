@@ -16,7 +16,9 @@ import com.kajkori.app.data.DeviceBindResult
 import com.kajkori.app.data.FirestoreKajKoriRepository
 import com.kajkori.app.data.GoogleAccountCandidate
 import com.kajkori.app.data.ImageUploader
+import com.kajkori.app.data.InAppUpdater
 import com.kajkori.app.data.JobCategory
+import com.kajkori.app.data.UpdateDownloadProgress
 import com.kajkori.app.data.JobDraft
 import com.kajkori.app.data.JobItem
 import com.kajkori.app.data.KajKoriRepository
@@ -73,7 +75,9 @@ data class KajKoriUiState(
     val previewMaintenance: Boolean = false,
     val previewUpdate: Boolean = false,
     val previewSuspended: Boolean = false,
-    val previewDownloading: Boolean = false
+    val previewDownloading: Boolean = false,
+    val isDownloadingUpdate: Boolean = false,
+    val updateDownloadProgress: UpdateDownloadProgress = UpdateDownloadProgress()
 )
 
 class KajKoriViewModel : ViewModel() {
@@ -284,6 +288,41 @@ class KajKoriViewModel : ViewModel() {
 
     fun setPreviewDownloading(show: Boolean) {
         _uiState.update { it.copy(previewDownloading = show) }
+    }
+
+    fun startInAppUpdate(context: Context, apkUrl: String, versionName: String) {
+        if (apkUrl.isBlank() || apkUrl.contains("YOUR_R2_PUBLIC_DOMAIN")) {
+            _uiState.update {
+                it.copy(snackbarMessage = "Update URL is not configured yet.")
+            }
+            return
+        }
+        viewModelScope.launch {
+            _uiState.update {
+                it.copy(
+                    isDownloadingUpdate = true,
+                    previewUpdate = false,
+                    updateDownloadProgress = UpdateDownloadProgress(
+                        percent = 1,
+                        downloadedLabel = "Starting...",
+                        speedLabel = "Connecting..."
+                    )
+                )
+            }
+            InAppUpdater.downloadAndInstallApk(context, apkUrl, versionName) { progress ->
+                _uiState.update { state ->
+                    state.copy(
+                        updateDownloadProgress = progress,
+                        snackbarMessage = progress.error ?: state.snackbarMessage,
+                        isDownloadingUpdate = if (progress.error != null) false else state.isDownloadingUpdate
+                    )
+                }
+            }
+        }
+    }
+
+    fun closeUpdateDownloading() {
+        _uiState.update { it.copy(isDownloadingUpdate = false, previewDownloading = false) }
     }
 
     private fun loadAllDashboardData(resetJobs: Boolean) {

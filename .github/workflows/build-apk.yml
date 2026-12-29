@@ -45,11 +45,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp app/build/outputs/apk/debug/app-debug.apk KajKori-v1.5.0-debug.apk
-          gh release delete v1.5.0-debug --yes || true
-          gh release create v1.5.0-debug KajKori-v1.5.0-debug.apk \
-            --title "Kaj Kori v1.5.0 (Stitch Design System Edition)" \
-            --notes "Applied full Google Stitch design system (kaj_kori_design_system.md), redesigned Wallet & Profile screens pixel-for-pixel, added AccountSuspendedScreen (15) and UpdateDownloadingScreen (14b), live FirebaseAuth + Google Sign-In, official dark Kaj Kori launcher icon."
+          cp app/build/outputs/apk/debug/app-debug.apk KajKori-v1.6.0-debug.apk
+          cp app/build/outputs/apk/debug/app-debug.apk KajKori-latest.apk
+          gh release delete v1.6.0-debug --yes || true
+          gh release create v1.6.0-debug KajKori-v1.6.0-debug.apk KajKori-latest.apk \
+            --latest \
+            --title "Kaj Kori v1.6.0 (Full Stitch UI + Auto-Update)" \
+            --notes "Complete Stitch UI applied across Home, Job Details, Wallet, Profile, Maintenance, Update, Downloading & Account Suspended screens, plus REAL in-app APK downloader & installer."
 
       - name: Upload APK to Cloudflare R2 (when secrets configured)
         if: ${{ env.R2_BUCKET != '' && env.R2_ENDPOINT != '' && env.R2_ACCESS_KEY_ID != '' && env.R2_SECRET_ACCESS_KEY != '' }}
