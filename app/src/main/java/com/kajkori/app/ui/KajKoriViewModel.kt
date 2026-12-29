@@ -374,6 +374,7 @@ class KajKoriViewModel : ViewModel() {
 
     fun refreshJobsWithCooldown() {
         if (_uiState.value.refreshCooldownSeconds > 0) return
+        checkRemoteConfig()
         fetchJobs(reset = true)
         loadAllDashboardData(resetJobs = false)
         startRefreshCooldown()
