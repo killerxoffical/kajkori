@@ -44,6 +44,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "131319363465-cp01454oecgv41c37u3enspgja7dofqc.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.kajkori.app",
+            "certificate_hash": "2e5ced9167be73e6a8a44e47bec8e8f62cba9b9f"
+          }
+        },
+        {
           "client_id": "131319363465-bn6aee5qu9o1ru6s0dohpnsi1sjsl9qa.apps.googleusercontent.com",
           "client_type": 3
         }
