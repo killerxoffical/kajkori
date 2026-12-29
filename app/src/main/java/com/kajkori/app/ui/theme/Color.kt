@@ -2,32 +2,34 @@ package com.kajkori.app.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Executive Light Fintech Palette (Stripe / Wise / Linear inspired)
-// Primary actions & navigation use crisp Royal Cobalt + Deep Obsidian (no generic dark green!)
-val EmeraldPrimary = Color(0xFF2563EB)      // Primary brand accent (Royal Cobalt)
-val EmeraldPrimaryDark = Color(0xFF1D4ED8)  // Pressed / active brand ink
-val EmeraldPrimarySoft = Color(0xFFEFF6FF)  // Soft blue tint
-val EmeraldBorder = Color(0xFFBFDBFE)       // Subtle blue hairline border
+// Official Kaj Kori Brand Palette (Pure White + Crisp Fresh Green + Logo Blue)
+val EmeraldPrimary = Color(0xFF16A34A)      // Fresh vibrant action green (matches reference UI)
+val EmeraldPrimaryDark = Color(0xFF15803D)  // Crisp pressed/text green
+val EmeraldPrimarySoft = Color(0xFFF0FDF4)  // Whisper-light mint tint
+val EmeraldBorder = Color(0xFFBBF7D0)       // Soft green hairline border
 
 // Dedicated Money / Positive Earning tokens
-val MoneyGreen = Color(0xFF059669)
-val MoneyGreenSoft = Color(0xFFECFDF5)
-val MoneyGreenBorder = Color(0xFFA7F3D0)
+val MoneyGreen = Color(0xFF15803D)
+val MoneyGreenSoft = Color(0xFFDCFCE7)
+val MoneyGreenBorder = Color(0xFF86EFAC)
 
-// Neutral Obsidian & Alabaster Surfaces
+// Secondary Logo Blue Accent
 val BrandObsidian = Color(0xFF0F172A)
-val BrandIndigoDeep = Color(0xFF1E3A8A)
-val AppBackground = Color(0xFFF6F7F9)
+val BrandIndigoDeep = Color(0xFF0284C7)     // Clean sky/cobalt blue from Kaj Kori logo
+val BrandBlueSoft = Color(0xFFE0F2FE)
+
+// Pure White & Crisp Light Surfaces (reference style)
+val AppBackground = Color(0xFFFFFFFF)       // Pure crisp white background!
 val SurfaceWhite = Color(0xFFFFFFFF)
-val SurfaceSubtle = Color(0xFFF1F5F9)
+val SurfaceSubtle = Color(0xFFF5F7F9)
 val CardBorder = Color(0xFFE5E7EB)
-val DividerColor = Color(0xFFEEF2F6)
+val DividerColor = Color(0xFFF1F5F9)
 
 // Typography Ink
-val TextPrimary = Color(0xFF0F172A)
-val TextSecondary = Color(0xFF475569)
-val TextMuted = Color(0xFF64748B)
-val TextHint = Color(0xFF94A3B8)
+val TextPrimary = Color(0xFF111827)
+val TextSecondary = Color(0xFF4B5563)
+val TextMuted = Color(0xFF6B7280)
+val TextHint = Color(0xFF9CA3AF)
 
 // Semantic Status
 val AmberWarning = Color(0xFFD97706)
@@ -38,6 +40,6 @@ val ErrorRed = Color(0xFFDC2626)
 val ErrorSoft = Color(0xFFFEF2F2)
 val ErrorBorder = Color(0xFFFECACA)
 
-val InfoBlue = Color(0xFF2563EB)
-val InfoSoft = Color(0xFFEFF6FF)
-val InfoBorder = Color(0xFFBFDBFE)
+val InfoBlue = Color(0xFF0284C7)
+val InfoSoft = Color(0xFFF0F9FF)
+val InfoBorder = Color(0xFFBAE6FD)

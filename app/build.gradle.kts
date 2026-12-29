@@ -17,8 +17,8 @@ android {
         applicationId = "com.kajkori.app"
         minSdk = 24
         targetSdk = 35
-        versionCode = 3
-        versionName = "1.2.0"
+        versionCode = 4
+        versionName = "1.3.0"
 
         // Set these to enable live Google Sign-In, Cloudinary upload & Cloudflare R2 updates.
         buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"YOUR_WEB_CLIENT_ID.apps.googleusercontent.com\"")

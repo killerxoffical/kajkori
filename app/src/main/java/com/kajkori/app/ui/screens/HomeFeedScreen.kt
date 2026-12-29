@@ -282,6 +282,78 @@ fun HomeFeedScreen(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 item {
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(20.dp),
+                        color = SurfaceSubtle,
+                        border = BorderStroke(1.dp, CardBorder)
+                    ) {
+                        Column(modifier = Modifier.padding(16.dp)) {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = "${user.approvalRate}% approval rate",
+                                        style = MaterialTheme.typography.titleLarge.copy(
+                                            fontWeight = FontWeight.Bold,
+                                            color = TextPrimary
+                                        ),
+                                        maxLines = 1
+                                    )
+                                    Text(
+                                        text = "${user.jobsCompleted} tasks done · ${jobs.size} live now",
+                                        style = MaterialTheme.typography.bodySmall.copy(color = TextMuted),
+                                        maxLines = 1
+                                    )
+                                }
+                                Surface(
+                                    shape = RoundedCornerShape(10.dp),
+                                    color = EmeraldPrimarySoft,
+                                    border = BorderStroke(1.dp, EmeraldBorder)
+                                ) {
+                                    Text(
+                                        text = "Live Feed",
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                                        style = MaterialTheme.typography.labelSmall.copy(
+                                            color = EmeraldPrimaryDark,
+                                            fontWeight = FontWeight.Bold
+                                        ),
+                                        maxLines = 1
+                                    )
+                                }
+                            }
+                            Spacer(modifier = Modifier.height(12.dp))
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                QuickPickChip(
+                                    label = "All Jobs",
+                                    selected = selectedCategory == JobCategory.ALL,
+                                    onClick = { onCategorySelect(JobCategory.ALL) },
+                                    modifier = Modifier.weight(1f)
+                                )
+                                QuickPickChip(
+                                    label = "Surveys",
+                                    selected = selectedCategory == JobCategory.SURVEY,
+                                    onClick = { onCategorySelect(JobCategory.SURVEY) },
+                                    modifier = Modifier.weight(1f)
+                                )
+                                QuickPickChip(
+                                    label = "Wallet",
+                                    selected = false,
+                                    onClick = onWalletClick,
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
+                        }
+                    }
+                }
+
+                item {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -426,5 +498,38 @@ private fun JobFeedCard(
             max = job.maxSlots,
             completed = job.completedCount
         )
+    }
+}
+
+@Composable
+private fun QuickPickChip(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        modifier = modifier
+            .clip(RoundedCornerShape(10.dp))
+            .clickable(onClick = onClick),
+        shape = RoundedCornerShape(10.dp),
+        color = if (selected) EmeraldPrimary else SurfaceWhite,
+        border = BorderStroke(1.dp, if (selected) EmeraldPrimary else CardBorder)
+    ) {
+        Box(
+            modifier = Modifier.padding(vertical = 9.dp, horizontal = 8.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelMedium.copy(
+                    color = if (selected) SurfaceWhite else TextPrimary,
+                    fontWeight = FontWeight.SemiBold
+                ),
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
     }
 }

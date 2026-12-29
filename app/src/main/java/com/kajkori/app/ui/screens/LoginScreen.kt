@@ -21,8 +21,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.Security
-import androidx.compose.material.icons.rounded.Speed
+import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -30,27 +29,24 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.kajkori.app.R
-import com.kajkori.app.ui.components.InfoPill
-import com.kajkori.app.ui.theme.AppBackground
-import com.kajkori.app.ui.theme.BrandIndigoDeep
-import com.kajkori.app.ui.theme.BrandObsidian
 import com.kajkori.app.ui.theme.CardBorder
-import com.kajkori.app.ui.theme.EmeraldBorder
 import com.kajkori.app.ui.theme.EmeraldPrimary
 import com.kajkori.app.ui.theme.EmeraldPrimaryDark
 import com.kajkori.app.ui.theme.EmeraldPrimarySoft
+import com.kajkori.app.ui.theme.SurfaceSubtle
 import com.kajkori.app.ui.theme.SurfaceWhite
 import com.kajkori.app.ui.theme.TextMuted
 import com.kajkori.app.ui.theme.TextPrimary
@@ -61,96 +57,77 @@ fun LoginScreen(
     isLoading: Boolean,
     isLiveFirebase: Boolean,
     boundMaskedEmail: String?,
-    onGoogleSignInClick: () -> Unit
+    onGoogleSignInClick: () -> Unit,
+    onPreviewAppClick: () -> Unit
 ) {
+    // Clean pure-white Play Store–grade Login Screen
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(AppBackground),
+            .background(SurfaceWhite),
         contentAlignment = Alignment.Center
     ) {
         Column(
             modifier = Modifier
-                .widthIn(max = 440.dp)
+                .widthIn(max = 420.dp)
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 24.dp, vertical = 28.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.SpaceBetween
         ) {
-            Spacer(modifier = Modifier.height(10.dp))
+            Spacer(modifier = Modifier.height(8.dp))
 
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                // Bespoke Obsidian-to-Cobalt Monogram Logo
-                Box(
-                    modifier = Modifier
-                        .size(76.dp)
-                        .clip(RoundedCornerShape(22.dp))
-                        .background(
-                            Brush.linearGradient(listOf(BrandObsidian, BrandIndigoDeep))
-                        ),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Image(
-                        painter = painterResource(id = R.drawable.ic_launcher_foreground),
-                        contentDescription = "Kaj Kori",
-                        modifier = Modifier.size(70.dp)
-                    )
-                }
+                // Official Kaj Kori logo on crisp pure white
+                Image(
+                    painter = painterResource(id = R.drawable.kajkori_logo),
+                    contentDescription = "Kaj Kori",
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier.size(148.dp)
+                )
 
-                Spacer(modifier = Modifier.height(18.dp))
+                Spacer(modifier = Modifier.height(10.dp))
 
                 Text(
-                    text = "Welcome to Kaj Kori",
-                    style = MaterialTheme.typography.headlineLarge.copy(
-                        fontSize = 27.sp,
-                        letterSpacing = (-0.6).sp
+                    text = "Earn safely from\nverified micro-jobs",
+                    style = MaterialTheme.typography.headlineMedium.copy(
+                        fontSize = 24.sp,
+                        lineHeight = 31.sp,
+                        color = TextPrimary
                     ),
                     textAlign = TextAlign.Center
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    text = "Complete simple micro-jobs, post escrow-backed tasks, and track earnings in one clean workspace.",
+                    text = "Sign in with your Google account to take jobs, post tasks with escrow, and withdraw earnings.",
                     style = MaterialTheme.typography.bodyMedium.copy(color = TextSecondary),
                     textAlign = TextAlign.Center
                 )
 
-                Spacer(modifier = Modifier.height(18.dp))
-
-                InfoPill(
-                    text = if (isLiveFirebase) "Google Verified Access" else "Preview Build · Google Flow",
-                    containerColor = EmeraldPrimarySoft,
-                    contentColor = EmeraldPrimaryDark,
-                    borderColor = EmeraldBorder,
-                    icon = Icons.Rounded.Security
-                )
-
-                Spacer(modifier = Modifier.height(24.dp))
+                Spacer(modifier = Modifier.height(22.dp))
 
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(20.dp),
-                    color = SurfaceWhite,
+                    shape = RoundedCornerShape(18.dp),
+                    color = SurfaceSubtle,
                     border = BorderStroke(1.dp, CardBorder)
                 ) {
                     Column(
-                        modifier = Modifier.padding(18.dp),
-                        verticalArrangement = Arrangement.spacedBy(14.dp)
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        LoginHighlightRow(
+                        CleanTrustRow(
+                            icon = Icons.Rounded.VerifiedUser,
+                            text = "Real Google accounts only — no fake passwords"
+                        )
+                        CleanTrustRow(
                             icon = Icons.Rounded.Lock,
-                            title = "One Account Per Device",
-                            subtitle = "Your phone stays linked to one Google account, even after clearing app data."
+                            text = "One Google account linked per Android device"
                         )
-                        LoginHighlightRow(
-                            icon = Icons.Rounded.Speed,
-                            title = "Auto Sign-In & Welcome Back",
-                            subtitle = "Reopen anytime and continue instantly with your verified Google profile."
-                        )
-                        LoginHighlightRow(
+                        CleanTrustRow(
                             icon = Icons.Rounded.CheckCircle,
-                            title = "Escrow Protected Jobs",
-                            subtitle = "Approved proofs credit your wallet immediately. Rejections show a clear reason."
+                            text = "Instant escrow protection & proof review"
                         )
                     }
                 }
@@ -171,7 +148,7 @@ fun LoginScreen(
                     )
                 }
 
-                // Authentic Google Sign-In button
+                // Real Google Sign-In button (launches device Credential Manager picker when Firebase is connected)
                 Button(
                     onClick = onGoogleSignInClick,
                     enabled = !isLoading,
@@ -183,7 +160,7 @@ fun LoginScreen(
                         containerColor = SurfaceWhite,
                         contentColor = TextPrimary
                     ),
-                    border = BorderStroke(1.2.dp, CardBorder),
+                    border = BorderStroke(1.3.dp, CardBorder),
                     elevation = ButtonDefaults.buttonElevation(defaultElevation = 1.dp)
                 ) {
                     if (isLoading) {
@@ -193,10 +170,7 @@ fun LoginScreen(
                             color = EmeraldPrimary
                         )
                         Spacer(modifier = Modifier.width(12.dp))
-                        Text(
-                            text = "Signing in...",
-                            style = MaterialTheme.typography.titleMedium
-                        )
+                        Text(text = "Connecting Google...", style = MaterialTheme.typography.titleMedium)
                     } else {
                         Image(
                             painter = painterResource(id = R.drawable.ic_google_g),
@@ -215,10 +189,22 @@ fun LoginScreen(
                     }
                 }
 
-                Spacer(modifier = Modifier.height(12.dp))
+                if (!isLiveFirebase) {
+                    Spacer(modifier = Modifier.height(6.dp))
+                    TextButton(onClick = onPreviewAppClick) {
+                        Text(
+                            text = "Preview App Screens (Without Login)",
+                            style = MaterialTheme.typography.labelMedium.copy(
+                                color = EmeraldPrimaryDark,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        )
+                    }
+                }
 
+                Spacer(modifier = Modifier.height(6.dp))
                 Text(
-                    text = "Google Sign-In only · No email or password registration needed.",
+                    text = "By continuing, you agree to Kaj Kori's Terms & Privacy Policy.",
                     style = MaterialTheme.typography.bodySmall.copy(color = TextMuted),
                     textAlign = TextAlign.Center
                 )
@@ -228,19 +214,18 @@ fun LoginScreen(
 }
 
 @Composable
-private fun LoginHighlightRow(
+private fun CleanTrustRow(
     icon: ImageVector,
-    title: String,
-    subtitle: String
+    text: String
 ) {
     Row(
         modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.Top
+        verticalAlignment = Alignment.CenterVertically
     ) {
         Box(
             modifier = Modifier
-                .size(34.dp)
-                .clip(RoundedCornerShape(10.dp))
+                .size(30.dp)
+                .clip(RoundedCornerShape(8.dp))
                 .background(EmeraldPrimarySoft),
             contentAlignment = Alignment.Center
         ) {
@@ -248,20 +233,16 @@ private fun LoginHighlightRow(
                 imageVector = icon,
                 contentDescription = null,
                 tint = EmeraldPrimaryDark,
-                modifier = Modifier.size(18.dp)
+                modifier = Modifier.size(16.dp)
             )
         }
-        Spacer(modifier = Modifier.width(12.dp))
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold)
+        Spacer(modifier = Modifier.width(10.dp))
+        Text(
+            text = text,
+            style = MaterialTheme.typography.bodySmall.copy(
+                color = TextPrimary,
+                fontWeight = FontWeight.Medium
             )
-            Spacer(modifier = Modifier.height(2.dp))
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodySmall
-            )
-        }
+        )
     }
 }

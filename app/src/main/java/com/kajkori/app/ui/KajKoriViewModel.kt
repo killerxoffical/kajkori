@@ -124,8 +124,21 @@ class KajKoriViewModel : ViewModel() {
         if (AuthHelper.isLiveGoogleSignInConfigured) {
             attemptLiveGoogleSignIn(context, onlyAuthorized = false)
         } else {
-            _uiState.update { it.copy(showDemoAccountPicker = true) }
+            _uiState.update {
+                it.copy(
+                    snackbarMessage = "Real Google Sign-In needs google-services.json + Web Client ID for com.kajkori.app."
+                )
+            }
         }
+    }
+
+    /**
+     * Allows inspecting the full app UI before Firebase google-services.json is attached,
+     * without displaying any fake Google account picker.
+     */
+    fun enterPreviewMode() {
+        val sample = demoAccounts.firstOrNull() ?: return
+        completeGoogleSignIn(sample, isAuto = false)
     }
 
     private fun attemptLiveGoogleSignIn(context: Context, onlyAuthorized: Boolean) {

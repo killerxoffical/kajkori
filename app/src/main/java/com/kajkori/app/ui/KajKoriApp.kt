@@ -151,7 +151,8 @@ fun KajKoriApp(vm: KajKoriViewModel = viewModel()) {
                     isLoading = state.isSigningIn,
                     isLiveFirebase = vm.isUsingFirebase,
                     boundMaskedEmail = state.boundMaskedEmail,
-                    onGoogleSignInClick = { vm.onGoogleSignInClick(context) }
+                    onGoogleSignInClick = { vm.onGoogleSignInClick(context) },
+                    onPreviewAppClick = { vm.enterPreviewMode() }
                 )
             }
         }

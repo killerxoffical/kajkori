@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -29,22 +28,22 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.kajkori.app.R
-import com.kajkori.app.ui.theme.BrandIndigoDeep
-import com.kajkori.app.ui.theme.BrandObsidian
+import com.kajkori.app.ui.theme.EmeraldPrimary
+import com.kajkori.app.ui.theme.SurfaceSubtle
+import com.kajkori.app.ui.theme.SurfaceWhite
+import com.kajkori.app.ui.theme.TextMuted
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 @Composable
 fun SplashScreen(onFinished: () -> Unit) {
-    val logoScale = remember { Animatable(0.72f) }
+    val logoScale = remember { Animatable(0.76f) }
     val contentAlpha = remember { Animatable(0f) }
 
     LaunchedEffect(Unit) {
@@ -60,21 +59,18 @@ fun SplashScreen(onFinished: () -> Unit) {
         launch {
             contentAlpha.animateTo(
                 targetValue = 1f,
-                animationSpec = tween(durationMillis = 550, easing = FastOutSlowInEasing)
+                animationSpec = tween(durationMillis = 520, easing = FastOutSlowInEasing)
             )
         }
-        delay(1750L)
+        delay(1650L)
         onFinished()
     }
 
+    // Pure crisp white splash screen with official Kaj Kori logo
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(
-                Brush.linearGradient(
-                    colors = listOf(BrandObsidian, BrandIndigoDeep)
-                )
-            ),
+            .background(SurfaceWhite),
         contentAlignment = Alignment.Center
     ) {
         Column(
@@ -84,55 +80,34 @@ fun SplashScreen(onFinished: () -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
-            Surface(
+            Image(
+                painter = painterResource(id = R.drawable.kajkori_logo),
+                contentDescription = "Kaj Kori",
+                contentScale = ContentScale.Fit,
                 modifier = Modifier
-                    .size(96.dp)
-                    .scale(logoScale.value),
-                shape = RoundedCornerShape(26.dp),
-                color = Color.White.copy(alpha = 0.08f),
-                shadowElevation = 12.dp
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Image(
-                        painter = painterResource(id = R.drawable.ic_launcher_foreground),
-                        contentDescription = "Kaj Kori Logo",
-                        modifier = Modifier
-                            .size(92.dp)
-                            .clip(RoundedCornerShape(24.dp))
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(22.dp))
-
-            Text(
-                text = "Kaj Kori",
-                style = MaterialTheme.typography.headlineLarge.copy(
-                    color = Color.White,
-                    fontSize = 32.sp,
-                    letterSpacing = (-0.8).sp,
-                    fontWeight = FontWeight.Bold
-                )
+                    .size(180.dp)
+                    .scale(logoScale.value)
             )
 
-            Spacer(modifier = Modifier.height(6.dp))
+            Spacer(modifier = Modifier.height(10.dp))
 
             Text(
-                text = "Micro-jobs. Escrow protected. Paid fast.",
+                text = "Simple Tasks. Verified Earnings.",
                 style = MaterialTheme.typography.bodyMedium.copy(
-                    color = Color.White.copy(alpha = 0.72f)
+                    color = TextMuted,
+                    fontWeight = FontWeight.Medium
                 )
             )
 
-            Spacer(modifier = Modifier.height(40.dp))
+            Spacer(modifier = Modifier.height(34.dp))
 
             LinearProgressIndicator(
                 modifier = Modifier
-                    .width(120.dp)
-                    .height(3.dp)
+                    .width(126.dp)
+                    .height(4.dp)
                     .clip(RoundedCornerShape(50)),
-                color = Color(0xFF34D399),
-                trackColor = Color.White.copy(alpha = 0.16f),
+                color = EmeraldPrimary,
+                trackColor = SurfaceSubtle,
                 strokeCap = StrokeCap.Round
             )
         }

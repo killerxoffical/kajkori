@@ -85,46 +85,68 @@ fun MyJobsScreen(
             .background(AppBackground)
     ) {
         Surface(color = SurfaceWhite) {
-            Column(modifier = Modifier.fillMaxWidth()) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 14.dp)
+            ) {
                 Text(
                     text = "My Jobs",
-                    style = MaterialTheme.typography.headlineMedium,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp)
+                    style = MaterialTheme.typography.headlineMedium
                 )
-                TabRow(
-                    selectedTabIndex = selectedTab,
-                    containerColor = SurfaceWhite,
-                    contentColor = EmeraldPrimary,
-                    indicator = { positions ->
-                        TabRowDefaults.SecondaryIndicator(
-                            modifier = Modifier.tabIndicatorOffset(positions[selectedTab]),
-                            color = EmeraldPrimary
-                        )
-                    }
+                Spacer(modifier = Modifier.height(12.dp))
+                val badge = if (totalPendingReviews > 0) " · $totalPendingReviews" else ""
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(14.dp),
+                    color = com.kajkori.app.ui.theme.SurfaceSubtle,
+                    border = BorderStroke(1.dp, CardBorder)
                 ) {
-                    Tab(
-                        selected = selectedTab == 0,
-                        onClick = { selectedTab = 0 },
-                        text = {
-                            Text(
-                                text = "Taking (${takenSubmissions.size})",
-                                fontWeight = FontWeight.SemiBold,
-                                maxLines = 1
-                            )
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(4.dp),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Surface(
+                            onClick = { selectedTab = 0 },
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(10.dp),
+                            color = if (selectedTab == 0) EmeraldPrimary else com.kajkori.app.ui.theme.SurfaceSubtle
+                        ) {
+                            Box(
+                                modifier = Modifier.padding(vertical = 10.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = "Taking (${takenSubmissions.size})",
+                                    style = MaterialTheme.typography.labelLarge.copy(
+                                        color = if (selectedTab == 0) SurfaceWhite else TextPrimary
+                                    ),
+                                    maxLines = 1
+                                )
+                            }
                         }
-                    )
-                    Tab(
-                        selected = selectedTab == 1,
-                        onClick = { selectedTab = 1 },
-                        text = {
-                            val badge = if (totalPendingReviews > 0) " · $totalPendingReviews" else ""
-                            Text(
-                                text = "Posted (${postedJobs.size})$badge",
-                                fontWeight = FontWeight.SemiBold,
-                                maxLines = 1
-                            )
+                        Surface(
+                            onClick = { selectedTab = 1 },
+                            modifier = Modifier.weight(1f),
+                            shape = RoundedCornerShape(10.dp),
+                            color = if (selectedTab == 1) EmeraldPrimary else com.kajkori.app.ui.theme.SurfaceSubtle
+                        ) {
+                            Box(
+                                modifier = Modifier.padding(vertical = 10.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = "Posted (${postedJobs.size})$badge",
+                                    style = MaterialTheme.typography.labelLarge.copy(
+                                        color = if (selectedTab == 1) SurfaceWhite else TextPrimary
+                                    ),
+                                    maxLines = 1
+                                )
+                            }
                         }
-                    )
+                    }
                 }
             }
         }
