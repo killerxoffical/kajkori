@@ -61,6 +61,8 @@ import com.kajkori.app.ui.theme.TextPrimary
 fun ProfileScreen(
     user: UserProfile,
     isLiveFirebase: Boolean,
+    onPreviewMaintenance: () -> Unit,
+    onPreviewUpdate: () -> Unit,
     onSignOut: () -> Unit
 ) {
     var showSignOutDialog by remember { mutableStateOf(false) }
@@ -171,6 +173,48 @@ fun ProfileScreen(
                 ProfileMetaRow("Package ID", BuildConfig.APPLICATION_ID)
                 Spacer(modifier = Modifier.height(8.dp))
                 ProfileMetaRow("App Version", BuildConfig.VERSION_NAME)
+            }
+
+            KajKoriCard {
+                Text(
+                    text = "App Status & Preview",
+                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold)
+                )
+                Spacer(modifier = Modifier.height(6.dp))
+                Text(
+                    text = "Preview the Maintenance & R2 Update screens right now before publishing remote config.",
+                    style = MaterialTheme.typography.bodySmall
+                )
+                Spacer(modifier = Modifier.height(10.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    OutlinedButton(
+                        onClick = onPreviewMaintenance,
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(12.dp),
+                        border = BorderStroke(1.dp, CardBorder)
+                    ) {
+                        Text(
+                            text = "Maintenance",
+                            color = TextPrimary,
+                            maxLines = 1
+                        )
+                    }
+                    OutlinedButton(
+                        onClick = onPreviewUpdate,
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(12.dp),
+                        border = BorderStroke(1.dp, EmeraldBorder)
+                    ) {
+                        Text(
+                            text = "Update UI",
+                            color = EmeraldPrimaryDark,
+                            maxLines = 1
+                        )
+                    }
+                }
             }
 
             OutlinedButton(

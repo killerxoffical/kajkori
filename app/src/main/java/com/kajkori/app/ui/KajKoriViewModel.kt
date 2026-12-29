@@ -5,6 +5,8 @@ import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.kajkori.app.BuildConfig
+import com.kajkori.app.data.AppConfigRepository
+import com.kajkori.app.data.AppRemoteConfig
 import com.kajkori.app.data.AuthHelper
 import com.kajkori.app.data.CloudinaryImageUploader
 import com.kajkori.app.data.DeviceBindResult
@@ -59,7 +61,14 @@ data class KajKoriUiState(
     val transactions: List<WalletTransaction> = emptyList(),
 
     // Global feedback
-    val snackbarMessage: String? = null
+    val snackbarMessage: String? = null,
+
+    // Remote Update & Maintenance (Cloudflare R2 version.json / Firestore app_config/remote)
+    val remoteConfig: AppRemoteConfig = AppRemoteConfig(),
+    val isCheckingRemoteConfig: Boolean = false,
+    val updateDismissed: Boolean = false,
+    val previewMaintenance: Boolean = false,
+    val previewUpdate: Boolean = false
 )
 
 class KajKoriViewModel : ViewModel() {
@@ -79,6 +88,7 @@ class KajKoriViewModel : ViewModel() {
         LocalMockImageUploader()
     }
 
+    private val configRepository = AppConfigRepository()
     private var jobsCursor: Any? = null
     private var deviceId: String = "unknown_device"
 
@@ -93,6 +103,7 @@ class KajKoriViewModel : ViewModel() {
 
     fun initialize(context: Context) {
         deviceId = AuthHelper.getDeviceId(context)
+        checkRemoteConfig()
         viewModelScope.launch {
             val boundEmail = repository.getDeviceBoundAccount(deviceId)
             _uiState.update { it.copy(boundMaskedEmail = boundEmail?.let(::maskEmail)) }
@@ -209,6 +220,31 @@ class KajKoriViewModel : ViewModel() {
 
     fun clearSnackbar() {
         _uiState.update { it.copy(snackbarMessage = null) }
+    }
+
+    fun checkRemoteConfig() {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isCheckingRemoteConfig = true) }
+            val cfg = configRepository.fetchRemoteConfig()
+            _uiState.update {
+                it.copy(
+                    remoteConfig = cfg,
+                    isCheckingRemoteConfig = false
+                )
+            }
+        }
+    }
+
+    fun dismissUpdatePrompt() {
+        _uiState.update { it.copy(updateDismissed = true, previewUpdate = false) }
+    }
+
+    fun setPreviewMaintenance(show: Boolean) {
+        _uiState.update { it.copy(previewMaintenance = show) }
+    }
+
+    fun setPreviewUpdate(show: Boolean) {
+        _uiState.update { it.copy(previewUpdate = show) }
     }
 
     private fun loadAllDashboardData(resetJobs: Boolean) {

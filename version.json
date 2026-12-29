@@ -1,0 +1,11 @@
+{
+  "maintenanceMode": false,
+  "maintenanceTitle": "We'll be right back",
+  "maintenanceMessage": "Kaj Kori is currently undergoing scheduled maintenance to improve speed and security.",
+  "maintenanceEta": "Back in ~30 minutes",
+  "latestVersionCode": 2,
+  "latestVersionName": "1.1.0",
+  "forceUpdate": false,
+  "apkDownloadUrl": "https://YOUR_R2_PUBLIC_DOMAIN/KajKori-latest.apk",
+  "releaseNotes": "• Added animated Maintenance Screen\n• Added Update Screen (force & optional)\n• Direct high-speed APK download via Cloudflare R2"
+}

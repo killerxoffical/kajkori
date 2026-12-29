@@ -43,11 +43,13 @@ import com.kajkori.app.ui.components.WelcomeBackDialog
 import com.kajkori.app.ui.screens.HomeFeedScreen
 import com.kajkori.app.ui.screens.JobDetailScreen
 import com.kajkori.app.ui.screens.LoginScreen
+import com.kajkori.app.ui.screens.MaintenanceScreen
 import com.kajkori.app.ui.screens.MyJobsScreen
 import com.kajkori.app.ui.screens.PostJobScreen
 import com.kajkori.app.ui.screens.ProfileScreen
 import com.kajkori.app.ui.screens.ReviewProofsScreen
 import com.kajkori.app.ui.screens.SubmitProofScreen
+import com.kajkori.app.ui.screens.UpdateScreen
 import com.kajkori.app.ui.screens.WalletScreen
 import com.kajkori.app.ui.theme.AppBackground
 import com.kajkori.app.ui.theme.EmeraldPrimary
@@ -80,6 +82,35 @@ fun KajKoriApp(vm: KajKoriViewModel = viewModel()) {
             snackbarHostState.showSnackbar(msg)
             vm.clearSnackbar()
         }
+    }
+
+    // Remote Maintenance & Update Gates (also reachable via Profile preview buttons)
+    if (state.previewMaintenance || state.remoteConfig.maintenanceMode) {
+        MaintenanceScreen(
+            config = state.remoteConfig,
+            isChecking = state.isCheckingRemoteConfig,
+            isPreview = state.previewMaintenance,
+            onCheckAgain = vm::checkRemoteConfig,
+            onExitPreview = { vm.setPreviewMaintenance(false) }
+        )
+        return
+    }
+
+    if (state.previewUpdate || (state.remoteConfig.isUpdateAvailable && !state.updateDismissed)) {
+        val displayConfig = if (state.previewUpdate && !state.remoteConfig.isUpdateAvailable) {
+            state.remoteConfig.copy(
+                latestVersionCode = state.remoteConfig.latestVersionCode + 1,
+                latestVersionName = "1.2.0"
+            )
+        } else {
+            state.remoteConfig
+        }
+        UpdateScreen(
+            config = displayConfig,
+            isPreview = state.previewUpdate,
+            onLater = vm::dismissUpdatePrompt
+        )
+        return
     }
 
     val user = state.currentUser
@@ -216,6 +247,8 @@ fun KajKoriApp(vm: KajKoriViewModel = viewModel()) {
                     ProfileScreen(
                         user = user,
                         isLiveFirebase = vm.isUsingFirebase,
+                        onPreviewMaintenance = { vm.setPreviewMaintenance(true) },
+                        onPreviewUpdate = { vm.setPreviewUpdate(true) },
                         onSignOut = vm::signOut
                     )
                 }

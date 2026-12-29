@@ -41,8 +41,23 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp app/build/outputs/apk/debug/app-debug.apk KajKori-v1.0.0-debug.apk
-          gh release delete v1.0.0-debug --yes || true
-          gh release create v1.0.0-debug KajKori-v1.0.0-debug.apk \
-            --title "Kaj Kori v1.0.0 (Debug APK)" \
-            --notes "Installable Android debug APK for Kaj Kori (com.kajkori.app)."
+          cp app/build/outputs/apk/debug/app-debug.apk KajKori-v1.1.0-debug.apk
+          gh release delete v1.1.0-debug --yes || true
+          gh release create v1.1.0-debug KajKori-v1.1.0-debug.apk \
+            --title "Kaj Kori v1.1.0 (Debug APK)" \
+            --notes "Added animated Maintenance Screen, Update Screen (force & optional), Cloudflare R2 version.json & direct APK download support, and in-app preview buttons inside Profile."
+
+      - name: Upload APK to Cloudflare R2 (when secrets configured)
+        if: ${{ env.R2_BUCKET != '' && env.R2_ENDPOINT != '' && env.R2_ACCESS_KEY_ID != '' && env.R2_SECRET_ACCESS_KEY != '' }}
+        env:
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+        run: |
+          aws s3 cp app/build/outputs/apk/debug/app-debug.apk "s3://${R2_BUCKET}/KajKori-latest.apk" \
+            --endpoint-url "${R2_ENDPOINT}" \
+            --content-type "application/vnd.android.package-archive"
