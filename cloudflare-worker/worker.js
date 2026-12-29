@@ -62,6 +62,24 @@ export default {
     const path = url.pathname;
 
     try {
+      // 0. Serve Admin Panel HTML from GitHub (GET /admin)
+      if (request.method === "GET" && (path === "/admin" || path === "/admin/")) {
+        const res = await fetch(
+          "https://raw.githubusercontent.com/killerxoffical/kajkori/main/admin-panel/index.html",
+          { cf: { cacheTtl: 60 } }
+        );
+        if (!res.ok) {
+          return jsonResponse({ error: "Failed to load admin panel." }, 502);
+        }
+        return new Response(await res.text(), {
+          status: 200,
+          headers: {
+            "Content-Type": "text/html; charset=utf-8",
+            "Cache-Control": "no-store",
+          },
+        });
+      }
+
       // 1. Health Check (GET / or GET /health)
       if (request.method === "GET" && (path === "/" || path === "/health")) {
         let d1Ok = false;

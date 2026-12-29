@@ -20,11 +20,18 @@
         <svg width="30" height="30" viewBox="0 0 56 56" fill="none"><rect x="4" y="4" width="48" height="48" rx="14" fill="#E0F2FE"/><path d="M17 14V42" stroke="#0284C7" stroke-width="5.5" stroke-linecap="round"/><path d="M36 16L21 28L28.5 34.5L41 21" stroke="#16A34A" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M23 30L37 42" stroke="#0284C7" stroke-width="5.5" stroke-linecap="round"/></svg>
       </div>
       <h1 class="text-2xl font-bold text-gray-900">Kaj Kori Admin Panel</h1>
-      <p class="text-sm text-gray-500 mt-1 mb-6">Sign in with your admin Google account (e.g. ngmods503@gmail.com) to manage users, wallet requests, jobs, and app updates.</p>
-      <button id="btn-google-login" class="w-full py-3 px-4 rounded-xl bg-white border border-gray-300 hover:bg-gray-50 font-semibold text-gray-800 flex items-center justify-center gap-3 transition">
-        <svg width="20" height="20" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/><path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/></svg>
-        Continue with Google
-      </button>
+      <p class="text-sm text-gray-500 mt-1 mb-5">Enter Admin PIN and sign in with your admin Google account (ngmods503@gmail.com).</p>
+      <div id="pin-box" class="space-y-3 mb-4 text-left">
+        <label class="block text-xs font-semibold text-gray-600">Admin PIN</label>
+        <input id="admin-pin-input" type="password" inputmode="numeric" maxlength="10" placeholder="Enter PIN..." class="w-full px-4 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-emerald-600" />
+        <button id="btn-verify-pin" class="w-full py-2.5 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-semibold text-sm transition">Unlock with PIN</button>
+      </div>
+      <div id="google-box" class="hidden">
+        <button id="btn-google-login" class="w-full py-3 px-4 rounded-xl bg-white border border-gray-300 hover:bg-gray-50 font-semibold text-gray-800 flex items-center justify-center gap-3 transition">
+          <svg width="20" height="20" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/><path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/></svg>
+          Continue with Google
+        </button>
+      </div>
       <p id="auth-error" class="text-xs text-red-600 mt-3 hidden"></p>
     </div>
   </div>
@@ -201,15 +208,51 @@
       });
     });
 
+    const ADMIN_PIN = "544";
+    let pinUnlocked = sessionStorage.getItem("kajkori_admin_pin") === ADMIN_PIN;
+    if (pinUnlocked) {
+      $("pin-box").classList.add("hidden");
+      $("google-box").classList.remove("hidden");
+    }
+
+    const unlockWithPin = () => {
+      $("auth-error").classList.add("hidden");
+      if ($("admin-pin-input").value.trim() === ADMIN_PIN) {
+        pinUnlocked = true;
+        sessionStorage.setItem("kajkori_admin_pin", ADMIN_PIN);
+        $("pin-box").classList.add("hidden");
+        $("google-box").classList.remove("hidden");
+        if (auth.currentUser) {
+          $("admin-email").textContent = auth.currentUser.email;
+          $("auth-gate").classList.add("hidden");
+          $("app").classList.remove("hidden");
+          loadAll();
+        }
+      } else {
+        $("auth-error").textContent = "Invalid Admin PIN.";
+        $("auth-error").classList.remove("hidden");
+      }
+    };
+    $("btn-verify-pin").onclick = unlockWithPin;
+    $("admin-pin-input").addEventListener("keydown", (e) => { if (e.key === "Enter") unlockWithPin(); });
+
     $("btn-google-login").onclick = async () => {
       $("auth-error").classList.add("hidden");
       try { await signInWithPopup(auth, new GoogleAuthProvider()); }
       catch (e) { $("auth-error").textContent = e.message; $("auth-error").classList.remove("hidden"); }
     };
-    $("btn-logout").onclick = () => signOut(auth);
+    $("btn-logout").onclick = () => {
+      sessionStorage.removeItem("kajkori_admin_pin");
+      pinUnlocked = false;
+      signOut(auth);
+    };
 
     onAuthStateChanged(auth, async (user) => {
-      if (!user) { $("auth-gate").classList.remove("hidden"); $("app").classList.add("hidden"); return; }
+      if (!user || !pinUnlocked) {
+        $("auth-gate").classList.remove("hidden");
+        $("app").classList.add("hidden");
+        return;
+      }
       $("admin-email").textContent = user.email;
       $("auth-gate").classList.add("hidden");
       $("app").classList.remove("hidden");
