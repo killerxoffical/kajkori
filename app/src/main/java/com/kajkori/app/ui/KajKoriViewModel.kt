@@ -71,7 +71,9 @@ data class KajKoriUiState(
     val isCheckingRemoteConfig: Boolean = false,
     val updateDismissed: Boolean = false,
     val previewMaintenance: Boolean = false,
-    val previewUpdate: Boolean = false
+    val previewUpdate: Boolean = false,
+    val previewSuspended: Boolean = false,
+    val previewDownloading: Boolean = false
 )
 
 class KajKoriViewModel : ViewModel() {
@@ -274,6 +276,14 @@ class KajKoriViewModel : ViewModel() {
 
     fun setPreviewUpdate(show: Boolean) {
         _uiState.update { it.copy(previewUpdate = show) }
+    }
+
+    fun setPreviewSuspended(show: Boolean) {
+        _uiState.update { it.copy(previewSuspended = show) }
+    }
+
+    fun setPreviewDownloading(show: Boolean) {
+        _uiState.update { it.copy(previewDownloading = show) }
     }
 
     private fun loadAllDashboardData(resetJobs: Boolean) {

@@ -15,11 +15,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AccountBalance
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.ArrowDownward
 import androidx.compose.material.icons.rounded.ArrowUpward
@@ -29,8 +29,10 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -43,21 +45,24 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.kajkori.app.data.PaymentMethod
+import com.kajkori.app.data.TxType
 import com.kajkori.app.data.UserProfile
 import com.kajkori.app.data.WalletTransaction
 import com.kajkori.app.data.formatTaka
 import com.kajkori.app.ui.components.EmptyStateCard
-import com.kajkori.app.ui.components.KajKoriCard
+import com.kajkori.app.ui.theme.AmberDark
 import com.kajkori.app.ui.theme.AppBackground
+import com.kajkori.app.ui.theme.BrandBlueDark
+import com.kajkori.app.ui.theme.BrandBlueSoft
 import com.kajkori.app.ui.theme.CardBorder
+import com.kajkori.app.ui.theme.DividerColor
 import com.kajkori.app.ui.theme.EmeraldPrimary
-import com.kajkori.app.ui.theme.EmeraldPrimaryDark
 import com.kajkori.app.ui.theme.EmeraldPrimarySoft
 import com.kajkori.app.ui.theme.ErrorRed
 import com.kajkori.app.ui.theme.ErrorSoft
@@ -65,7 +70,11 @@ import com.kajkori.app.ui.theme.SurfaceSubtle
 import com.kajkori.app.ui.theme.SurfaceWhite
 import com.kajkori.app.ui.theme.TextMuted
 import com.kajkori.app.ui.theme.TextPrimary
+import com.kajkori.app.ui.theme.TextSecondary
 
+/**
+ * Exact match to Stitch screen 11._wallet.
+ */
 @Composable
 fun WalletScreen(
     user: UserProfile,
@@ -75,106 +84,242 @@ fun WalletScreen(
 ) {
     var showDepositDialog by remember { mutableStateOf(false) }
     var showWithdrawDialog by remember { mutableStateOf(false) }
+    var quickMethod by remember { mutableStateOf(PaymentMethod.BKASH) }
 
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(AppBackground)
     ) {
+        // Stitch Top Header with BDT (৳) pill
         Surface(color = SurfaceWhite) {
-            Text(
-                text = "Wallet",
-                style = MaterialTheme.typography.headlineMedium,
+            Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 14.dp)
-            )
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "Wallet",
+                    style = MaterialTheme.typography.headlineMedium
+                )
+                Surface(
+                    shape = RoundedCornerShape(50),
+                    color = BrandBlueSoft
+                ) {
+                    Text(
+                        text = "BDT (৳)",
+                        modifier = Modifier.padding(horizontal = 11.dp, vertical = 5.dp),
+                        style = MaterialTheme.typography.labelSmall.copy(
+                            color = BrandBlueDark,
+                            fontWeight = FontWeight.Bold
+                        )
+                    )
+                }
+            }
         }
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(1.dp)
-                .background(CardBorder)
-        )
+        HorizontalDivider(color = CardBorder)
 
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
+            // Stitch Crisp Light Balance Card (#F5F7F9)
             item {
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(22.dp),
-                    color = EmeraldPrimary
+                    shape = RoundedCornerShape(20.dp),
+                    color = SurfaceSubtle,
+                    border = BorderStroke(1.dp, CardBorder)
                 ) {
-                    Column(modifier = Modifier.padding(20.dp)) {
+                    Column(modifier = Modifier.padding(18.dp)) {
                         Text(
                             text = "Available Balance",
-                            style = MaterialTheme.typography.labelMedium.copy(
-                                color = Color.White.copy(alpha = 0.85f)
-                            )
+                            style = MaterialTheme.typography.labelMedium.copy(color = TextMuted)
                         )
-                        Spacer(modifier = Modifier.height(4.dp))
+                        Spacer(modifier = Modifier.height(2.dp))
                         Text(
-                            text = user.availableBalance.formatTaka(),
-                            style = MaterialTheme.typography.headlineLarge.copy(color = Color.White),
+                            text = String.format("৳%.2f", user.availableBalance),
+                            style = MaterialTheme.typography.headlineLarge.copy(
+                                fontSize = 32.sp,
+                                color = TextPrimary,
+                                fontWeight = FontWeight.Bold
+                            ),
                             maxLines = 1
                         )
-                        Spacer(modifier = Modifier.height(16.dp))
+
+                        Spacer(modifier = Modifier.height(14.dp))
+
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
-                            WalletMiniStat(
-                                label = "Pending",
-                                value = user.pendingBalance.formatTaka(),
-                                modifier = Modifier.weight(1f)
-                            )
-                            WalletMiniStat(
-                                label = "In Escrow",
-                                value = user.escrowBalance.formatTaka(),
-                                modifier = Modifier.weight(1f)
-                            )
+                            Surface(
+                                modifier = Modifier.weight(1f),
+                                shape = RoundedCornerShape(14.dp),
+                                color = SurfaceWhite,
+                                border = BorderStroke(1.dp, CardBorder)
+                            ) {
+                                Column(modifier = Modifier.padding(12.dp)) {
+                                    Text(
+                                        text = "Pending Review",
+                                        style = MaterialTheme.typography.labelSmall.copy(color = TextMuted),
+                                        maxLines = 1
+                                    )
+                                    Spacer(modifier = Modifier.height(2.dp))
+                                    Text(
+                                        text = String.format("৳%.2f", user.pendingBalance),
+                                        style = MaterialTheme.typography.titleMedium.copy(
+                                            color = AmberDark,
+                                            fontWeight = FontWeight.Bold
+                                        ),
+                                        maxLines = 1
+                                    )
+                                }
+                            }
+                            Surface(
+                                modifier = Modifier.weight(1f),
+                                shape = RoundedCornerShape(14.dp),
+                                color = SurfaceWhite,
+                                border = BorderStroke(1.dp, CardBorder)
+                            ) {
+                                Column(modifier = Modifier.padding(12.dp)) {
+                                    Text(
+                                        text = "In Escrow",
+                                        style = MaterialTheme.typography.labelSmall.copy(color = TextMuted),
+                                        maxLines = 1
+                                    )
+                                    Spacer(modifier = Modifier.height(2.dp))
+                                    Text(
+                                        text = String.format("৳%.2f", user.escrowBalance),
+                                        style = MaterialTheme.typography.titleMedium.copy(
+                                            color = BrandBlueDark,
+                                            fontWeight = FontWeight.Bold
+                                        ),
+                                        maxLines = 1
+                                    )
+                                }
+                            }
                         }
-                        Spacer(modifier = Modifier.height(16.dp))
+
+                        Spacer(modifier = Modifier.height(14.dp))
+
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
-                            Button(
+                            OutlinedButton(
                                 onClick = { showDepositDialog = true },
                                 modifier = Modifier
                                     .weight(1f)
-                                    .height(44.dp),
+                                    .height(46.dp),
                                 shape = RoundedCornerShape(12.dp),
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = SurfaceWhite,
-                                    contentColor = EmeraldPrimaryDark
-                                )
+                                border = BorderStroke(1.dp, CardBorder),
+                                colors = ButtonDefaults.outlinedButtonColors(containerColor = SurfaceWhite)
                             ) {
-                                Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Icon(
+                                    imageVector = Icons.Rounded.Add,
+                                    contentDescription = null,
+                                    tint = TextPrimary,
+                                    modifier = Modifier.size(18.dp)
+                                )
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text(text = "Deposit", fontWeight = FontWeight.SemiBold, maxLines = 1)
+                                Text(
+                                    text = "Deposit",
+                                    color = TextPrimary,
+                                    fontWeight = FontWeight.SemiBold,
+                                    maxLines = 1
+                                )
                             }
                             Button(
                                 onClick = { showWithdrawDialog = true },
                                 modifier = Modifier
                                     .weight(1f)
-                                    .height(44.dp),
+                                    .height(46.dp),
                                 shape = RoundedCornerShape(12.dp),
-                                colors = ButtonDefaults.buttonColors(
-                                    containerColor = EmeraldPrimaryDark,
-                                    contentColor = SurfaceWhite
-                                )
+                                colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary)
                             ) {
                                 Icon(
-                                    Icons.Rounded.ArrowUpward,
+                                    imageVector = Icons.Rounded.ArrowUpward,
                                     contentDescription = null,
+                                    tint = SurfaceWhite,
                                     modifier = Modifier.size(18.dp)
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text(text = "Withdraw", fontWeight = FontWeight.SemiBold, maxLines = 1)
+                                Text(
+                                    text = "Withdraw",
+                                    color = SurfaceWhite,
+                                    fontWeight = FontWeight.SemiBold,
+                                    maxLines = 1
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            // Stitch Quick Withdraw via Mobile Banking Card
+            item {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(18.dp),
+                    color = SurfaceWhite,
+                    border = BorderStroke(1.dp, CardBorder)
+                ) {
+                    Column(modifier = Modifier.padding(16.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = "Quick Withdraw via Mobile Banking",
+                                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.weight(1f)
+                            )
+                            Text(
+                                text = "Instant",
+                                style = MaterialTheme.typography.labelSmall.copy(
+                                    color = EmeraldPrimary,
+                                    fontWeight = FontWeight.Bold
+                                )
+                            )
+                        }
+                        Spacer(modifier = Modifier.height(12.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            PaymentMethod.entries.forEach { pm ->
+                                val selected = pm == quickMethod
+                                Surface(
+                                    onClick = {
+                                        quickMethod = pm
+                                        showWithdrawDialog = true
+                                    },
+                                    modifier = Modifier.weight(1f),
+                                    shape = RoundedCornerShape(50),
+                                    color = if (selected) EmeraldPrimary else SurfaceSubtle,
+                                    border = BorderStroke(1.dp, if (selected) EmeraldPrimary else CardBorder)
+                                ) {
+                                    Box(
+                                        modifier = Modifier.padding(vertical = 10.dp),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Text(
+                                            text = pm.label,
+                                            style = MaterialTheme.typography.labelMedium.copy(
+                                                color = if (selected) SurfaceWhite else TextPrimary,
+                                                fontWeight = FontWeight.SemiBold
+                                            ),
+                                            maxLines = 1
+                                        )
+                                    }
+                                }
                             }
                         }
                     }
@@ -185,7 +330,7 @@ fun WalletScreen(
                 Text(
                     text = "Recent Transactions",
                     style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.padding(top = 4.dp)
+                    modifier = Modifier.padding(top = 2.dp)
                 )
             }
 
@@ -198,62 +343,84 @@ fun WalletScreen(
                     )
                 }
             } else {
-                items(transactions, key = { it.txId }) { tx ->
-                    KajKoriCard(contentPadding = PaddingValues(14.dp)) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            val isCredit = tx.txType.isCredit
-                            Box(
-                                modifier = Modifier
-                                    .size(40.dp)
-                                    .clip(CircleShape)
-                                    .background(if (isCredit) EmeraldPrimarySoft else ErrorSoft),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    imageVector = if (isCredit) Icons.Rounded.ArrowDownward else Icons.Rounded.ArrowUpward,
-                                    contentDescription = null,
-                                    tint = if (isCredit) EmeraldPrimaryDark else ErrorRed,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            }
-                            Spacer(modifier = Modifier.width(12.dp))
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = tx.title,
-                                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                                Text(
-                                    text = tx.note,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Column(horizontalAlignment = Alignment.End) {
-                                Text(
-                                    text = "${if (isCredit) "+" else "-"}${tx.amount.formatTaka()}",
-                                    style = MaterialTheme.typography.titleSmall.copy(
-                                        color = if (isCredit) EmeraldPrimaryDark else ErrorRed,
-                                        fontWeight = FontWeight.Bold
-                                    ),
-                                    maxLines = 1
-                                )
-                                Text(
-                                    text = tx.status,
-                                    style = MaterialTheme.typography.labelSmall.copy(color = TextMuted),
-                                    maxLines = 1
-                                )
+                // Grouped white ledger card with subtle hairline dividers (exact Stitch style!)
+                item {
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(18.dp),
+                        color = SurfaceWhite,
+                        border = BorderStroke(1.dp, CardBorder)
+                    ) {
+                        Column {
+                            transactions.forEachIndexed { idx, tx ->
+                                val isCredit = tx.txType.isCredit
+                                val icon = when (tx.txType) {
+                                    TxType.DEPOSIT -> Icons.Rounded.AccountBalance
+                                    else -> if (isCredit) Icons.Rounded.ArrowDownward else Icons.Rounded.ArrowUpward
+                                }
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 14.dp, vertical = 13.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(38.dp)
+                                            .clip(CircleShape)
+                                            .background(if (isCredit) EmeraldPrimarySoft else ErrorSoft),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(
+                                            imageVector = icon,
+                                            contentDescription = null,
+                                            tint = if (isCredit) EmeraldPrimary else ErrorRed,
+                                            modifier = Modifier.size(18.dp)
+                                        )
+                                    }
+                                    Spacer(modifier = Modifier.width(12.dp))
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = tx.title,
+                                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                        Text(
+                                            text = tx.note,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                    }
+                                    Spacer(modifier = Modifier.width(8.dp))
+                                    Column(horizontalAlignment = Alignment.End) {
+                                        Text(
+                                            text = "${if (isCredit) "+" else "-"}${tx.amount.formatTaka()}",
+                                            style = MaterialTheme.typography.titleSmall.copy(
+                                                color = if (isCredit) EmeraldPrimary else ErrorRed,
+                                                fontWeight = FontWeight.Bold
+                                            ),
+                                            maxLines = 1
+                                        )
+                                        Text(
+                                            text = tx.status,
+                                            style = MaterialTheme.typography.labelSmall.copy(
+                                                color = if (isCredit) EmeraldPrimary else TextMuted
+                                            ),
+                                            maxLines = 1
+                                        )
+                                    }
+                                }
+                                if (idx < transactions.lastIndex) {
+                                    HorizontalDivider(color = DividerColor)
+                                }
                             }
                         }
                     }
                 }
             }
+            item { Spacer(modifier = Modifier.height(8.dp)) }
         }
     }
 
@@ -261,6 +428,7 @@ fun WalletScreen(
         PaymentRequestDialog(
             title = "Request Deposit",
             isDeposit = true,
+            initialMethod = quickMethod,
             maxAmount = 100000.0,
             onDismiss = { showDepositDialog = false },
             onConfirm = { method, number, amount, trxId ->
@@ -274,6 +442,7 @@ fun WalletScreen(
         PaymentRequestDialog(
             title = "Request Withdraw",
             isDeposit = false,
+            initialMethod = quickMethod,
             maxAmount = user.availableBalance,
             onDismiss = { showWithdrawDialog = false },
             onConfirm = { method, number, amount, _ ->
@@ -285,43 +454,15 @@ fun WalletScreen(
 }
 
 @Composable
-private fun WalletMiniStat(
-    label: String,
-    value: String,
-    modifier: Modifier = Modifier
-) {
-    Surface(
-        modifier = modifier,
-        shape = RoundedCornerShape(12.dp),
-        color = Color.White.copy(alpha = 0.16f)
-    ) {
-        Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelSmall.copy(color = Color.White.copy(alpha = 0.85f)),
-                maxLines = 1
-            )
-            Text(
-                text = value,
-                style = MaterialTheme.typography.titleMedium.copy(
-                    color = Color.White,
-                    fontWeight = FontWeight.Bold
-                ),
-                maxLines = 1
-            )
-        }
-    }
-}
-
-@Composable
 private fun PaymentRequestDialog(
     title: String,
     isDeposit: Boolean,
+    initialMethod: PaymentMethod,
     maxAmount: Double,
     onDismiss: () -> Unit,
     onConfirm: (PaymentMethod, String, Double, String) -> Unit
 ) {
-    var method by remember { mutableStateOf(PaymentMethod.BKASH) }
+    var method by remember { mutableStateOf(initialMethod) }
     var number by remember { mutableStateOf("") }
     var amountText by remember { mutableStateOf("") }
     var trxId by remember { mutableStateOf("") }
@@ -409,7 +550,7 @@ private fun PaymentRequestDialog(
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text(text = "Cancel", color = TextPrimary)
+                Text(text = "Cancel", color = TextSecondary)
             }
         }
     )

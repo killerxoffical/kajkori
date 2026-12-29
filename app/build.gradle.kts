@@ -17,8 +17,8 @@ android {
         applicationId = "com.kajkori.app"
         minSdk = 24
         targetSdk = 35
-        versionCode = 5
-        versionName = "1.4.0"
+        versionCode = 6
+        versionName = "1.5.0"
 
         // Live Firebase Google Sign-In Web Client ID from google-services.json (client_type: 3)
         buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"131319363465-bn6aee5qu9o1ru6s0dohpnsi1sjsl9qa.apps.googleusercontent.com\"")

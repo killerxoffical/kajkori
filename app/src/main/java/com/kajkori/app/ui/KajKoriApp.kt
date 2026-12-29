@@ -43,6 +43,7 @@ import androidx.navigation.navArgument
 import com.kajkori.app.ui.components.DemoGoogleAccountPickerDialog
 import com.kajkori.app.ui.components.DeviceMismatchDialog
 import com.kajkori.app.ui.components.WelcomeBackDialog
+import com.kajkori.app.ui.screens.AccountSuspendedScreen
 import com.kajkori.app.ui.screens.HomeFeedScreen
 import com.kajkori.app.ui.screens.JobDetailScreen
 import com.kajkori.app.ui.screens.LoginScreen
@@ -54,6 +55,7 @@ import com.kajkori.app.ui.screens.ProfileScreen
 import com.kajkori.app.ui.screens.ReviewProofsScreen
 import com.kajkori.app.ui.screens.SplashScreen
 import com.kajkori.app.ui.screens.SubmitProofScreen
+import com.kajkori.app.ui.screens.UpdateDownloadingScreen
 import com.kajkori.app.ui.screens.UpdateScreen
 import com.kajkori.app.ui.screens.WalletScreen
 import com.kajkori.app.ui.theme.AppBackground
@@ -129,7 +131,28 @@ fun KajKoriApp(vm: KajKoriViewModel = viewModel()) {
         return
     }
 
+    if (state.previewDownloading) {
+        UpdateDownloadingScreen(
+            versionName = state.remoteConfig.latestVersionName,
+            progressPercent = 68,
+            downloadedLabel = "9.7 / 14.2 MB",
+            speedLabel = "3.4 MB/s · ~2s left",
+            onCancel = { vm.setPreviewDownloading(false) }
+        )
+        return
+    }
+
     val user = state.currentUser
+
+    if (user != null && (user.isBanned || state.previewSuspended)) {
+        AccountSuspendedScreen(
+            user = user,
+            isPreview = state.previewSuspended && !user.isBanned,
+            onSignOut = vm::signOut,
+            onExitPreview = { vm.setPreviewSuspended(false) }
+        )
+        return
+    }
 
     if (showOnboarding && user == null) {
         OnboardingScreen(
@@ -276,6 +299,7 @@ fun KajKoriApp(vm: KajKoriViewModel = viewModel()) {
                         isLiveFirebase = vm.isUsingFirebase,
                         onPreviewMaintenance = { vm.setPreviewMaintenance(true) },
                         onPreviewUpdate = { vm.setPreviewUpdate(true) },
+                        onPreviewSuspended = { vm.setPreviewSuspended(true) },
                         onSignOut = vm::signOut
                     )
                 }

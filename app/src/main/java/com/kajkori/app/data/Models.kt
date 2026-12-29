@@ -59,6 +59,8 @@ data class UserProfile(
     val jobsRejected: Int = 0,
     val boundDeviceId: String = "",
     val verified: Boolean = false,
+    val isBanned: Boolean = false,
+    val banReason: String = "",
     val createdAt: Long = System.currentTimeMillis()
 ) {
     val approvalRate: Int
