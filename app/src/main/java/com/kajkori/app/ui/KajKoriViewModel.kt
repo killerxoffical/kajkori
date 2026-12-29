@@ -4,7 +4,10 @@ import android.content.Context
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.GoogleAuthProvider
 import com.kajkori.app.BuildConfig
+import kotlinx.coroutines.tasks.await
 import com.kajkori.app.data.AppConfigRepository
 import com.kajkori.app.data.AppRemoteConfig
 import com.kajkori.app.data.AuthHelper
@@ -146,11 +149,24 @@ class KajKoriViewModel : ViewModel() {
             _uiState.update { it.copy(isSigningIn = true) }
             val result = AuthHelper.requestGoogleAccount(context, onlyAuthorized = onlyAuthorized)
             result.onSuccess { credential ->
+                val authRes = runCatching {
+                    val firebaseCred = GoogleAuthProvider.getCredential(credential.idToken, null)
+                    FirebaseAuth.getInstance().signInWithCredential(firebaseCred).await().user
+                }
+                val fbUser = authRes.getOrNull()
+                val realUid = fbUser?.uid ?: credential.id
+                val realEmail = fbUser?.email ?: credential.id
+                val realName = fbUser?.displayName
+                    ?: credential.displayName
+                    ?: realEmail.substringBefore("@")
+                val realPhoto = fbUser?.photoUrl?.toString()
+                    ?: credential.profilePictureUri?.toString().orEmpty()
+
                 val candidate = GoogleAccountCandidate(
-                    uid = credential.id,
-                    name = credential.displayName ?: credential.id.substringBefore("@"),
-                    email = credential.id,
-                    photoUrl = credential.profilePictureUri?.toString().orEmpty()
+                    uid = realUid,
+                    name = realName,
+                    email = realEmail,
+                    photoUrl = realPhoto
                 )
                 completeGoogleSignIn(candidate, isAuto = onlyAuthorized)
             }.onFailure { err ->

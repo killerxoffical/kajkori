@@ -17,11 +17,11 @@ android {
         applicationId = "com.kajkori.app"
         minSdk = 24
         targetSdk = 35
-        versionCode = 4
-        versionName = "1.3.0"
+        versionCode = 5
+        versionName = "1.4.0"
 
-        // Set these to enable live Google Sign-In, Cloudinary upload & Cloudflare R2 updates.
-        buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"YOUR_WEB_CLIENT_ID.apps.googleusercontent.com\"")
+        // Live Firebase Google Sign-In Web Client ID from google-services.json (client_type: 3)
+        buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"131319363465-bn6aee5qu9o1ru6s0dohpnsi1sjsl9qa.apps.googleusercontent.com\"")
         buildConfigField("String", "CLOUDINARY_CLOUD_NAME", "\"YOUR_CLOUDINARY_CLOUD_NAME\"")
         buildConfigField("String", "CLOUDINARY_UPLOAD_PRESET", "\"YOUR_UNSIGNED_PRESET\"")
         buildConfigField("String", "R2_VERSION_JSON_URL", "\"https://YOUR_R2_PUBLIC_DOMAIN/version.json\"")

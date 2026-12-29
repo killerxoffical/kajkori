@@ -1,0 +1,127 @@
+{
+  "project_info": {
+    "project_number": "131319363465",
+    "firebase_url": "https://nearning-xone-4task-default-rtdb.firebaseio.com",
+    "project_id": "nearning-xone-4task",
+    "storage_bucket": "nearning-xone-4task.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:131319363465:android:71b517e971792a39705358",
+        "android_client_info": {
+          "package_name": "Com.levelup.freefire"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "131319363465-bn6aee5qu9o1ru6s0dohpnsi1sjsl9qa.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCHPj1qEyLoVsRusZ9fVMoazA1D5hzjEhE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "131319363465-bn6aee5qu9o1ru6s0dohpnsi1sjsl9qa.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:131319363465:android:9de6526ad181a105705358",
+        "android_client_info": {
+          "package_name": "com.kajkori.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "131319363465-bn6aee5qu9o1ru6s0dohpnsi1sjsl9qa.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCHPj1qEyLoVsRusZ9fVMoazA1D5hzjEhE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "131319363465-bn6aee5qu9o1ru6s0dohpnsi1sjsl9qa.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:131319363465:android:bd59c011474ec8e4705358",
+        "android_client_info": {
+          "package_name": "com.levelup.bdoffical"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "131319363465-bn6aee5qu9o1ru6s0dohpnsi1sjsl9qa.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCHPj1qEyLoVsRusZ9fVMoazA1D5hzjEhE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "131319363465-bn6aee5qu9o1ru6s0dohpnsi1sjsl9qa.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:131319363465:android:123712167c144608705358",
+        "android_client_info": {
+          "package_name": "com.sureshotbykvtofc"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "131319363465-bn6aee5qu9o1ru6s0dohpnsi1sjsl9qa.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCHPj1qEyLoVsRusZ9fVMoazA1D5hzjEhE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "131319363465-bn6aee5qu9o1ru6s0dohpnsi1sjsl9qa.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

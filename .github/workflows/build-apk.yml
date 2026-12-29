@@ -37,15 +37,19 @@ jobs:
           path: app/build/outputs/apk/debug/app-debug.apk
           retention-days: 30
 
+      - name: Print APK SHA-1 Fingerprint (for Firebase Google Sign-In)
+        run: |
+          keytool -printcert -jarfile app/build/outputs/apk/debug/app-debug.apk | grep -E "SHA1:|SHA256:" || true
+
       - name: Publish Release with APK
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp app/build/outputs/apk/debug/app-debug.apk KajKori-v1.3.0-debug.apk
-          gh release delete v1.3.0-debug --yes || true
-          gh release create v1.3.0-debug KajKori-v1.3.0-debug.apk \
-            --title "Kaj Kori v1.3.0 (Debug APK)" \
-            --notes "Official Kaj Kori logo on crisp pure white background, white/green-blue Play Store–grade UI redesign, animated Splash & Onboarding, Home hero card + quick picks grid, segmented My Jobs toggle, and removed fake Google account picker."
+          cp app/build/outputs/apk/debug/app-debug.apk KajKori-v1.4.0-debug.apk
+          gh release delete v1.4.0-debug --yes || true
+          gh release create v1.4.0-debug KajKori-v1.4.0-debug.apk \
+            --title "Kaj Kori v1.4.0 (Live Firebase + Google Sign-In)" \
+            --notes "Live Firebase google-services.json plugged in for com.kajkori.app, real FirebaseAuth + Credential Manager Google Sign-In, official dark Kaj Kori app launcher icon, crisp pure-white in-app UI, animated Splash & Onboarding, Maintenance & Update screens."
 
       - name: Upload APK to Cloudflare R2 (when secrets configured)
         if: ${{ env.R2_BUCKET != '' && env.R2_ENDPOINT != '' && env.R2_ACCESS_KEY_ID != '' && env.R2_SECRET_ACCESS_KEY != '' }}
