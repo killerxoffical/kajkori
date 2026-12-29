@@ -1,0 +1,514 @@
+package com.kajkori.app.ui
+
+import android.content.Context
+import android.net.Uri
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.kajkori.app.BuildConfig
+import com.kajkori.app.data.AuthHelper
+import com.kajkori.app.data.CloudinaryImageUploader
+import com.kajkori.app.data.DeviceBindResult
+import com.kajkori.app.data.FirestoreKajKoriRepository
+import com.kajkori.app.data.GoogleAccountCandidate
+import com.kajkori.app.data.ImageUploader
+import com.kajkori.app.data.JobCategory
+import com.kajkori.app.data.JobDraft
+import com.kajkori.app.data.JobItem
+import com.kajkori.app.data.KajKoriRepository
+import com.kajkori.app.data.LocalMockImageUploader
+import com.kajkori.app.data.MockKajKoriRepository
+import com.kajkori.app.data.PaymentMethod
+import com.kajkori.app.data.Submission
+import com.kajkori.app.data.UserProfile
+import com.kajkori.app.data.WalletTransaction
+import com.kajkori.app.data.maskEmail
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+data class KajKoriUiState(
+    val currentUser: UserProfile? = null,
+    val boundMaskedEmail: String? = null,
+    val isSigningIn: Boolean = false,
+    val showDemoAccountPicker: Boolean = false,
+    val welcomeBackUser: UserProfile? = null,
+    val isAutoLoginPopup: Boolean = false,
+    val deviceMismatch: DeviceBindResult.DeviceMismatch? = null,
+
+    // Job Feed (cached in ViewModel -> 0 extra reads when returning from detail screen)
+    val jobs: List<JobItem> = emptyList(),
+    val selectedCategory: JobCategory = JobCategory.ALL,
+    val searchQuery: String = "",
+    val isLoadingJobs: Boolean = false,
+    val isLoadingMoreJobs: Boolean = false,
+    val hasMoreJobs: Boolean = false,
+    val refreshCooldownSeconds: Int = 0,
+
+    // My Jobs / Submissions / Review
+    val myTakenSubmissions: List<Submission> = emptyList(),
+    val myPostedJobs: List<JobItem> = emptyList(),
+    val pendingProofCounts: Map<String, Int> = emptyMap(),
+    val activeReviewSubmissions: List<Submission> = emptyList(),
+    val isLoadingReviews: Boolean = false,
+    val isProcessingAction: Boolean = false,
+
+    // Wallet
+    val transactions: List<WalletTransaction> = emptyList(),
+
+    // Global feedback
+    val snackbarMessage: String? = null
+)
+
+class KajKoriViewModel : ViewModel() {
+
+    private val repository: KajKoriRepository = if (BuildConfig.USE_FIREBASE_BACKEND) {
+        FirestoreKajKoriRepository()
+    } else {
+        MockKajKoriRepository()
+    }
+
+    private val imageUploader: ImageUploader = if (
+        BuildConfig.CLOUDINARY_CLOUD_NAME.isNotBlank() &&
+        !BuildConfig.CLOUDINARY_CLOUD_NAME.startsWith("YOUR_")
+    ) {
+        CloudinaryImageUploader()
+    } else {
+        LocalMockImageUploader()
+    }
+
+    private var jobsCursor: Any? = null
+    private var deviceId: String = "unknown_device"
+
+    val isUsingFirebase: Boolean
+        get() = repository.isUsingFirebase
+
+    val demoAccounts: List<GoogleAccountCandidate>
+        get() = (repository as? MockKajKoriRepository)?.sampleGoogleAccounts.orEmpty()
+
+    private val _uiState = MutableStateFlow(KajKoriUiState())
+    val uiState: StateFlow<KajKoriUiState> = _uiState.asStateFlow()
+
+    fun initialize(context: Context) {
+        deviceId = AuthHelper.getDeviceId(context)
+        viewModelScope.launch {
+            val boundEmail = repository.getDeviceBoundAccount(deviceId)
+            _uiState.update { it.copy(boundMaskedEmail = boundEmail?.let(::maskEmail)) }
+
+            // Auto-login silently if this device already has a linked Google account
+            if (AuthHelper.isLiveGoogleSignInConfigured && boundEmail != null) {
+                attemptLiveGoogleSignIn(context, onlyAuthorized = true)
+            } else if (!repository.isUsingFirebase && boundEmail != null) {
+                val match = demoAccounts.find { it.email == boundEmail }
+                if (match != null) {
+                    completeGoogleSignIn(match, isAuto = true)
+                }
+            }
+        }
+    }
+
+    fun onGoogleSignInClick(context: Context) {
+        if (AuthHelper.isLiveGoogleSignInConfigured) {
+            attemptLiveGoogleSignIn(context, onlyAuthorized = false)
+        } else {
+            _uiState.update { it.copy(showDemoAccountPicker = true) }
+        }
+    }
+
+    private fun attemptLiveGoogleSignIn(context: Context, onlyAuthorized: Boolean) {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isSigningIn = true) }
+            val result = AuthHelper.requestGoogleAccount(context, onlyAuthorized = onlyAuthorized)
+            result.onSuccess { credential ->
+                val candidate = GoogleAccountCandidate(
+                    uid = credential.id,
+                    name = credential.displayName ?: credential.id.substringBefore("@"),
+                    email = credential.id,
+                    photoUrl = credential.profilePictureUri?.toString().orEmpty()
+                )
+                completeGoogleSignIn(candidate, isAuto = onlyAuthorized)
+            }.onFailure { err ->
+                _uiState.update {
+                    it.copy(
+                        isSigningIn = false,
+                        snackbarMessage = if (onlyAuthorized) null else err.message
+                    )
+                }
+            }
+        }
+    }
+
+    fun onDemoAccountSelected(candidate: GoogleAccountCandidate) {
+        _uiState.update { it.copy(showDemoAccountPicker = false) }
+        val isReturning = _uiState.value.boundMaskedEmail != null
+        completeGoogleSignIn(candidate, isAuto = isReturning)
+    }
+
+    fun dismissDemoAccountPicker() {
+        _uiState.update { it.copy(showDemoAccountPicker = false) }
+    }
+
+    private fun completeGoogleSignIn(candidate: GoogleAccountCandidate, isAuto: Boolean) {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isSigningIn = true) }
+            when (val res = repository.signInWithGoogleAndBindDevice(candidate, deviceId)) {
+                is DeviceBindResult.Success -> {
+                    _uiState.update {
+                        it.copy(
+                            currentUser = res.user,
+                            boundMaskedEmail = maskEmail(res.user.email),
+                            isSigningIn = false,
+                            welcomeBackUser = res.user,
+                            isAutoLoginPopup = isAuto || res.isReturning
+                        )
+                    }
+                    loadAllDashboardData(resetJobs = true)
+                }
+                is DeviceBindResult.DeviceMismatch -> {
+                    _uiState.update {
+                        it.copy(
+                            isSigningIn = false,
+                            deviceMismatch = res
+                        )
+                    }
+                }
+                is DeviceBindResult.Error -> {
+                    _uiState.update {
+                        it.copy(
+                            isSigningIn = false,
+                            snackbarMessage = res.message
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    fun dismissWelcomeBackDialog() {
+        _uiState.update { it.copy(welcomeBackUser = null) }
+    }
+
+    fun dismissDeviceMismatch() {
+        _uiState.update { it.copy(deviceMismatch = null) }
+    }
+
+    fun signOut() {
+        viewModelScope.launch {
+            repository.signOut()
+            _uiState.update {
+                it.copy(
+                    currentUser = null,
+                    welcomeBackUser = null,
+                    snackbarMessage = "Signed out. Device remains linked to your Google account."
+                )
+            }
+        }
+    }
+
+    fun clearSnackbar() {
+        _uiState.update { it.copy(snackbarMessage = null) }
+    }
+
+    private fun loadAllDashboardData(resetJobs: Boolean) {
+        val user = _uiState.value.currentUser ?: return
+        if (resetJobs) {
+            fetchJobs(reset = true)
+        }
+        viewModelScope.launch {
+            val profile = repository.getUserProfile(user.uid) ?: user
+            val taken = repository.getMyTakenSubmissions(user.uid).getOrDefault(emptyList())
+            val posted = repository.getMyPostedJobs(user.uid).getOrDefault(emptyList())
+            val pendingMap = repository.getPendingProofCounts(user.uid).getOrDefault(emptyMap())
+            val txs = repository.getTransactions(user.uid).getOrDefault(emptyList())
+            _uiState.update {
+                it.copy(
+                    currentUser = profile,
+                    myTakenSubmissions = taken,
+                    myPostedJobs = posted,
+                    pendingProofCounts = pendingMap,
+                    transactions = txs
+                )
+            }
+        }
+    }
+
+    fun selectCategory(category: JobCategory) {
+        if (_uiState.value.selectedCategory == category) return
+        _uiState.update { it.copy(selectedCategory = category) }
+        fetchJobs(reset = true)
+    }
+
+    fun onSearchChange(query: String) {
+        _uiState.update { it.copy(searchQuery = query) }
+        fetchJobs(reset = true)
+    }
+
+    fun refreshJobsWithCooldown() {
+        if (_uiState.value.refreshCooldownSeconds > 0) return
+        fetchJobs(reset = true)
+        loadAllDashboardData(resetJobs = false)
+        startRefreshCooldown()
+    }
+
+    private fun startRefreshCooldown() {
+        viewModelScope.launch {
+            for (sec in 10 downTo 1) {
+                _uiState.update { it.copy(refreshCooldownSeconds = sec) }
+                delay(1000L)
+            }
+            _uiState.update { it.copy(refreshCooldownSeconds = 0) }
+        }
+    }
+
+    fun loadMoreJobs() {
+        if (_uiState.value.isLoadingMoreJobs || !_uiState.value.hasMoreJobs) return
+        fetchJobs(reset = false)
+    }
+
+    private fun fetchJobs(reset: Boolean) {
+        viewModelScope.launch {
+            if (reset) {
+                jobsCursor = null
+                _uiState.update { it.copy(isLoadingJobs = true) }
+            } else {
+                _uiState.update { it.copy(isLoadingMoreJobs = true) }
+            }
+
+            val result = repository.fetchOpenJobs(
+                category = _uiState.value.selectedCategory,
+                searchQuery = _uiState.value.searchQuery,
+                pageSize = 15,
+                cursor = jobsCursor
+            )
+
+            result.onSuccess { page ->
+                jobsCursor = page.cursor
+                _uiState.update { state ->
+                    state.copy(
+                        jobs = if (reset) page.items else state.jobs + page.items,
+                        hasMoreJobs = page.hasMore,
+                        isLoadingJobs = false,
+                        isLoadingMoreJobs = false
+                    )
+                }
+            }.onFailure { err ->
+                _uiState.update {
+                    it.copy(
+                        isLoadingJobs = false,
+                        isLoadingMoreJobs = false,
+                        snackbarMessage = err.message ?: "Failed to load jobs."
+                    )
+                }
+            }
+        }
+    }
+
+    fun takeJob(jobId: String, onSuccess: (Submission) -> Unit) {
+        val user = _uiState.value.currentUser ?: return
+        viewModelScope.launch {
+            _uiState.update { it.copy(isProcessingAction = true) }
+            repository.takeJob(jobId, user).onSuccess { sub ->
+                // Update job slot count locally without re-reading the entire feed
+                val updatedJobs = _uiState.value.jobs.map { job ->
+                    if (job.jobId == jobId) job.copy(takenCount = job.takenCount + 1) else job
+                }
+                _uiState.update {
+                    it.copy(
+                        isProcessingAction = false,
+                        jobs = updatedJobs,
+                        myTakenSubmissions = listOf(sub) + it.myTakenSubmissions.filterNot { s -> s.submissionId == sub.submissionId },
+                        snackbarMessage = "Job locked! Submit your proof within 30 minutes."
+                    )
+                }
+                onSuccess(sub)
+            }.onFailure { err ->
+                _uiState.update {
+                    it.copy(
+                        isProcessingAction = false,
+                        snackbarMessage = err.message ?: "Could not take this job."
+                    )
+                }
+            }
+        }
+    }
+
+    fun submitProof(
+        context: Context,
+        submissionId: String,
+        proofText: String,
+        proofLink: String,
+        imageUri: Uri?,
+        onSuccess: () -> Unit
+    ) {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isProcessingAction = true) }
+            var uploadedUrl = ""
+            if (imageUri != null) {
+                val uploadResult = imageUploader.uploadProofImage(context, imageUri)
+                if (uploadResult.isFailure) {
+                    _uiState.update {
+                        it.copy(
+                            isProcessingAction = false,
+                            snackbarMessage = uploadResult.exceptionOrNull()?.message ?: "Image upload failed."
+                        )
+                    }
+                    return@launch
+                }
+                uploadedUrl = uploadResult.getOrDefault("")
+            }
+
+            repository.submitProof(submissionId, proofText, proofLink, uploadedUrl)
+                .onSuccess { updated ->
+                    _uiState.update { state ->
+                        state.copy(
+                            isProcessingAction = false,
+                            myTakenSubmissions = state.myTakenSubmissions.map {
+                                if (it.submissionId == updated.submissionId) updated else it
+                            },
+                            snackbarMessage = "Proof submitted! Waiting for poster review."
+                        )
+                    }
+                    loadAllDashboardData(resetJobs = false)
+                    onSuccess()
+                }
+                .onFailure { err ->
+                    _uiState.update {
+                        it.copy(
+                            isProcessingAction = false,
+                            snackbarMessage = err.message ?: "Could not submit proof."
+                        )
+                    }
+                }
+        }
+    }
+
+    fun loadSubmissionsForJob(jobId: String) {
+        viewModelScope.launch {
+            _uiState.update { it.copy(isLoadingReviews = true) }
+            repository.getSubmissionsForJob(jobId)
+                .onSuccess { list ->
+                    _uiState.update { it.copy(activeReviewSubmissions = list, isLoadingReviews = false) }
+                }
+                .onFailure { err ->
+                    _uiState.update {
+                        it.copy(
+                            isLoadingReviews = false,
+                            snackbarMessage = err.message ?: "Failed to load submissions."
+                        )
+                    }
+                }
+        }
+    }
+
+    fun approveSubmission(submission: Submission) {
+        val posterId = _uiState.value.currentUser?.uid ?: return
+        viewModelScope.launch {
+            _uiState.update { it.copy(isProcessingAction = true) }
+            repository.approveSubmission(submission.submissionId, posterId)
+                .onSuccess { updated ->
+                    _uiState.update { state ->
+                        state.copy(
+                            isProcessingAction = false,
+                            activeReviewSubmissions = state.activeReviewSubmissions.map {
+                                if (it.submissionId == updated.submissionId) updated else it
+                            },
+                            snackbarMessage = "Approved! Reward added to worker's wallet."
+                        )
+                    }
+                    loadAllDashboardData(resetJobs = false)
+                }
+                .onFailure { err ->
+                    _uiState.update {
+                        it.copy(
+                            isProcessingAction = false,
+                            snackbarMessage = err.message ?: "Could not approve proof."
+                        )
+                    }
+                }
+        }
+    }
+
+    fun rejectSubmission(submission: Submission, reason: String) {
+        val posterId = _uiState.value.currentUser?.uid ?: return
+        viewModelScope.launch {
+            _uiState.update { it.copy(isProcessingAction = true) }
+            repository.rejectSubmission(submission.submissionId, posterId, reason)
+                .onSuccess { updated ->
+                    _uiState.update { state ->
+                        state.copy(
+                            isProcessingAction = false,
+                            activeReviewSubmissions = state.activeReviewSubmissions.map {
+                                if (it.submissionId == updated.submissionId) updated else it
+                            },
+                            snackbarMessage = "Proof rejected with reason sent to worker."
+                        )
+                    }
+                    loadAllDashboardData(resetJobs = false)
+                }
+                .onFailure { err ->
+                    _uiState.update {
+                        it.copy(
+                            isProcessingAction = false,
+                            snackbarMessage = err.message ?: "Could not reject proof."
+                        )
+                    }
+                }
+        }
+    }
+
+    fun postJob(draft: JobDraft, onSuccess: () -> Unit) {
+        val poster = _uiState.value.currentUser ?: return
+        viewModelScope.launch {
+            _uiState.update { it.copy(isProcessingAction = true) }
+            repository.postJob(draft, poster)
+                .onSuccess {
+                    _uiState.update {
+                        it.copy(
+                            isProcessingAction = false,
+                            snackbarMessage = "Job published & escrow locked!"
+                        )
+                    }
+                    loadAllDashboardData(resetJobs = true)
+                    onSuccess()
+                }
+                .onFailure { err ->
+                    _uiState.update {
+                        it.copy(
+                            isProcessingAction = false,
+                            snackbarMessage = err.message ?: "Failed to publish job."
+                        )
+                    }
+                }
+        }
+    }
+
+    fun requestDeposit(method: PaymentMethod, number: String, amount: Double, trxId: String) {
+        val user = _uiState.value.currentUser ?: return
+        viewModelScope.launch {
+            repository.requestDeposit(user, method, number, amount, trxId)
+                .onSuccess {
+                    _uiState.update { it.copy(snackbarMessage = "Deposit request sent for admin verification.") }
+                    loadAllDashboardData(resetJobs = false)
+                }
+                .onFailure { err ->
+                    _uiState.update { it.copy(snackbarMessage = err.message) }
+                }
+        }
+    }
+
+    fun requestWithdraw(method: PaymentMethod, number: String, amount: Double) {
+        val user = _uiState.value.currentUser ?: return
+        viewModelScope.launch {
+            repository.requestWithdraw(user, method, number, amount)
+                .onSuccess {
+                    _uiState.update { it.copy(snackbarMessage = "Withdraw request submitted!") }
+                    loadAllDashboardData(resetJobs = false)
+                }
+                .onFailure { err ->
+                    _uiState.update { it.copy(snackbarMessage = err.message) }
+                }
+        }
+    }
+}

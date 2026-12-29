@@ -1,0 +1,63 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    // One Google account per Android device binding
+    match /device_bindings/{deviceId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn()
+        && request.resource.data.boundUid == request.auth.uid
+        && request.resource.data.boundEmail == request.auth.token.email;
+      allow update, delete: if false; // Immutable once bound
+    }
+
+    // User profiles & balances
+    match /users/{uid} {
+      allow read: if isSignedIn();
+      allow create: if isOwner(uid);
+      allow update: if isSignedIn(); // Restrict balance changes further via Admin/Functions on Blaze later
+      allow delete: if false;
+    }
+
+    // Micro-job listings
+    match /jobs/{jobId} {
+      allow read: if isSignedIn();
+      allow create: if isSignedIn()
+        && request.resource.data.posterId == request.auth.uid
+        && request.resource.data.maxSlots >= 1
+        && request.resource.data.rewardAmount >= 5;
+      allow update: if isSignedIn(); // Atomic slot increment & completion status updates
+      allow delete: if false;
+    }
+
+    // Worker submissions / proofs
+    match /submissions/{submissionId} {
+      allow read: if isSignedIn() && (
+        resource.data.workerId == request.auth.uid ||
+        resource.data.posterId == request.auth.uid
+      );
+      allow create: if isSignedIn()
+        && request.resource.data.workerId == request.auth.uid;
+      allow update: if isSignedIn() && (
+        resource.data.workerId == request.auth.uid ||
+        resource.data.posterId == request.auth.uid
+      );
+      allow delete: if false;
+    }
+
+    // Wallet transaction ledger
+    match /transactions/{txId} {
+      allow read: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn();
+      allow update, delete: if false;
+    }
+  }
+}

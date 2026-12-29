@@ -1,0 +1,341 @@
+package com.kajkori.app.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AccountBalanceWallet
+import androidx.compose.material.icons.rounded.AddCircleOutline
+import androidx.compose.material.icons.rounded.Assignment
+import androidx.compose.material.icons.rounded.PersonOutline
+import androidx.compose.material.icons.rounded.WorkOutline
+import androidx.compose.material3.Icon
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavType
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import com.kajkori.app.ui.components.DemoGoogleAccountPickerDialog
+import com.kajkori.app.ui.components.DeviceMismatchDialog
+import com.kajkori.app.ui.components.WelcomeBackDialog
+import com.kajkori.app.ui.screens.HomeFeedScreen
+import com.kajkori.app.ui.screens.JobDetailScreen
+import com.kajkori.app.ui.screens.LoginScreen
+import com.kajkori.app.ui.screens.MyJobsScreen
+import com.kajkori.app.ui.screens.PostJobScreen
+import com.kajkori.app.ui.screens.ProfileScreen
+import com.kajkori.app.ui.screens.ReviewProofsScreen
+import com.kajkori.app.ui.screens.SubmitProofScreen
+import com.kajkori.app.ui.screens.WalletScreen
+import com.kajkori.app.ui.theme.AppBackground
+import com.kajkori.app.ui.theme.EmeraldPrimary
+import com.kajkori.app.ui.theme.EmeraldPrimaryDark
+import com.kajkori.app.ui.theme.EmeraldPrimarySoft
+import com.kajkori.app.ui.theme.SurfaceWhite
+import com.kajkori.app.ui.theme.TextMuted
+
+private enum class BottomTab(val route: String, val label: String, val icon: ImageVector) {
+    HOME("home", "Jobs", Icons.Rounded.WorkOutline),
+    MY_JOBS("my_jobs", "My Jobs", Icons.Rounded.Assignment),
+    POST("post", "Post", Icons.Rounded.AddCircleOutline),
+    WALLET("wallet", "Wallet", Icons.Rounded.AccountBalanceWallet),
+    PROFILE("profile", "Profile", Icons.Rounded.PersonOutline)
+}
+
+@Composable
+fun KajKoriApp(vm: KajKoriViewModel = viewModel()) {
+    val context = LocalContext.current
+    val state by vm.uiState.collectAsState()
+    val snackbarHostState = remember { SnackbarHostState() }
+    val navController = rememberNavController()
+
+    LaunchedEffect(Unit) {
+        vm.initialize(context)
+    }
+
+    LaunchedEffect(state.snackbarMessage) {
+        state.snackbarMessage?.let { msg ->
+            snackbarHostState.showSnackbar(msg)
+            vm.clearSnackbar()
+        }
+    }
+
+    val user = state.currentUser
+
+    if (user == null) {
+        Scaffold(
+            containerColor = AppBackground,
+            snackbarHost = { SnackbarHost(snackbarHostState) }
+        ) { padding ->
+            Box(modifier = Modifier.padding(padding).fillMaxSize()) {
+                LoginScreen(
+                    isLoading = state.isSigningIn,
+                    isLiveFirebase = vm.isUsingFirebase,
+                    boundMaskedEmail = state.boundMaskedEmail,
+                    onGoogleSignInClick = { vm.onGoogleSignInClick(context) }
+                )
+            }
+        }
+    } else {
+        val navBackStack by navController.currentBackStackEntryAsState()
+        val currentRoute = navBackStack?.destination?.route
+        val showBottomBar = BottomTab.entries.any { it.route == currentRoute }
+
+        Scaffold(
+            containerColor = AppBackground,
+            snackbarHost = { SnackbarHost(snackbarHostState) },
+            bottomBar = {
+                if (showBottomBar) {
+                    NavigationBar(
+                        containerColor = SurfaceWhite,
+                        tonalElevation = 2.dp
+                    ) {
+                        BottomTab.entries.forEach { tab ->
+                            val selected = currentRoute == tab.route
+                            NavigationBarItem(
+                                selected = selected,
+                                onClick = {
+                                    navController.navigate(tab.route) {
+                                        popUpTo(navController.graph.findStartDestination().id) {
+                                            saveState = true
+                                        }
+                                        launchSingleTop = true
+                                        restoreState = true
+                                    }
+                                },
+                                icon = {
+                                    Icon(imageVector = tab.icon, contentDescription = tab.label)
+                                },
+                                label = {
+                                    Text(
+                                        text = tab.label,
+                                        maxLines = 1,
+                                        softWrap = false,
+                                        overflow = TextOverflow.Ellipsis,
+                                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal
+                                    )
+                                },
+                                colors = NavigationBarItemDefaults.colors(
+                                    selectedIconColor = EmeraldPrimaryDark,
+                                    selectedTextColor = EmeraldPrimaryDark,
+                                    indicatorColor = EmeraldPrimarySoft,
+                                    unselectedIconColor = TextMuted,
+                                    unselectedTextColor = TextMuted
+                                )
+                            )
+                        }
+                    }
+                }
+            }
+        ) { padding ->
+            NavHost(
+                navController = navController,
+                startDestination = BottomTab.HOME.route,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(AppBackground)
+                    .padding(padding)
+            ) {
+                composable(BottomTab.HOME.route) {
+                    HomeFeedScreen(
+                        user = user,
+                        jobs = state.jobs,
+                        selectedCategory = state.selectedCategory,
+                        searchQuery = state.searchQuery,
+                        isLoading = state.isLoadingJobs,
+                        isLoadingMore = state.isLoadingMoreJobs,
+                        hasMore = state.hasMoreJobs,
+                        refreshCooldownSeconds = state.refreshCooldownSeconds,
+                        onCategorySelect = vm::selectCategory,
+                        onSearchChange = vm::onSearchChange,
+                        onRefresh = vm::refreshJobsWithCooldown,
+                        onLoadMore = vm::loadMoreJobs,
+                        onJobClick = { job -> navController.navigate("job/${job.jobId}") },
+                        onWalletClick = { navController.navigate(BottomTab.WALLET.route) }
+                    )
+                }
+
+                composable(BottomTab.MY_JOBS.route) {
+                    MyJobsScreen(
+                        takenSubmissions = state.myTakenSubmissions,
+                        postedJobs = state.myPostedJobs,
+                        pendingProofCounts = state.pendingProofCounts,
+                        onOpenSubmitProof = { sub -> navController.navigate("proof/${sub.submissionId}") },
+                        onOpenReviewProofs = { job -> navController.navigate("review/${job.jobId}") },
+                        onBrowseJobs = { navController.navigate(BottomTab.HOME.route) },
+                        onGoPostJob = { navController.navigate(BottomTab.POST.route) }
+                    )
+                }
+
+                composable(BottomTab.POST.route) {
+                    PostJobScreen(
+                        user = user,
+                        isPosting = state.isProcessingAction,
+                        onPostJob = { draft ->
+                            vm.postJob(draft) {
+                                navController.navigate(BottomTab.MY_JOBS.route) {
+                                    launchSingleTop = true
+                                }
+                            }
+                        }
+                    )
+                }
+
+                composable(BottomTab.WALLET.route) {
+                    WalletScreen(
+                        user = user,
+                        transactions = state.transactions,
+                        onDepositRequest = vm::requestDeposit,
+                        onWithdrawRequest = vm::requestWithdraw
+                    )
+                }
+
+                composable(BottomTab.PROFILE.route) {
+                    ProfileScreen(
+                        user = user,
+                        isLiveFirebase = vm.isUsingFirebase,
+                        onSignOut = vm::signOut
+                    )
+                }
+
+                composable(
+                    route = "job/{jobId}",
+                    arguments = listOf(navArgument("jobId") { type = NavType.StringType })
+                ) { entry ->
+                    val jobId = entry.arguments?.getString("jobId").orEmpty()
+                    val job = state.jobs.find { it.jobId == jobId }
+                        ?: state.myPostedJobs.find { it.jobId == jobId }
+                    if (job != null) {
+                        val existingSub = state.myTakenSubmissions.find { it.jobId == jobId }
+                        JobDetailScreen(
+                            job = job,
+                            currentUserId = user.uid,
+                            existingSubmission = existingSub,
+                            isTaking = state.isProcessingAction,
+                            onBack = { navController.popBackStack() },
+                            onTakeJob = {
+                                vm.takeJob(job.jobId) { sub ->
+                                    navController.navigate("proof/${sub.submissionId}")
+                                }
+                            },
+                            onOpenSubmitProof = { sub ->
+                                navController.navigate("proof/${sub.submissionId}")
+                            },
+                            onOpenReviewProofs = {
+                                navController.navigate("review/${job.jobId}")
+                            }
+                        )
+                    }
+                }
+
+                composable(
+                    route = "proof/{submissionId}",
+                    arguments = listOf(navArgument("submissionId") { type = NavType.StringType })
+                ) { entry ->
+                    val subId = entry.arguments?.getString("submissionId").orEmpty()
+                    val sub = state.myTakenSubmissions.find { it.submissionId == subId }
+                    if (sub != null) {
+                        SubmitProofScreen(
+                            submission = sub,
+                            isSubmitting = state.isProcessingAction,
+                            onBack = { navController.popBackStack() },
+                            onSubmit = { text, link, imageUri ->
+                                vm.submitProof(
+                                    context = context,
+                                    submissionId = sub.submissionId,
+                                    proofText = text,
+                                    proofLink = link,
+                                    imageUri = imageUri
+                                ) {
+                                    navController.popBackStack()
+                                }
+                            }
+                        )
+                    }
+                }
+
+                composable(
+                    route = "review/{jobId}",
+                    arguments = listOf(navArgument("jobId") { type = NavType.StringType })
+                ) { entry ->
+                    val jobId = entry.arguments?.getString("jobId").orEmpty()
+                    val job = state.myPostedJobs.find { it.jobId == jobId }
+                        ?: state.jobs.find { it.jobId == jobId }
+
+                    LaunchedEffect(jobId) {
+                        vm.loadSubmissionsForJob(jobId)
+                    }
+
+                    if (job != null) {
+                        ReviewProofsScreen(
+                            job = job,
+                            submissions = state.activeReviewSubmissions,
+                            isLoading = state.isLoadingReviews,
+                            isProcessing = state.isProcessingAction,
+                            onBack = { navController.popBackStack() },
+                            onApprove = vm::approveSubmission,
+                            onReject = vm::rejectSubmission
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    // Popups & Dialogs
+    if (state.showDemoAccountPicker) {
+        DemoGoogleAccountPickerDialog(
+            accounts = vm.demoAccounts,
+            boundEmail = state.boundMaskedEmail?.let { masked ->
+                vm.demoAccounts.find { maskMatches(it.email, masked) }?.email
+            },
+            onSelect = vm::onDemoAccountSelected,
+            onDismiss = vm::dismissDemoAccountPicker
+        )
+    }
+
+    state.deviceMismatch?.let { mismatch ->
+        DeviceMismatchDialog(
+            boundMaskedEmail = mismatch.boundMaskedEmail,
+            attemptedEmail = mismatch.attemptedEmail,
+            onDismiss = vm::dismissDeviceMismatch
+        )
+    }
+
+    state.welcomeBackUser?.let { returningUser ->
+        WelcomeBackDialog(
+            user = returningUser,
+            isAutoLogin = state.isAutoLoginPopup,
+            onContinue = vm::dismissWelcomeBackDialog
+        )
+    }
+}
+
+private fun maskMatches(email: String, masked: String): Boolean {
+    val parts = email.split("@")
+    val mParts = masked.split("@")
+    if (parts.size != 2 || mParts.size != 2) return false
+    return parts[1] == mParts[1] && parts[0].startsWith(mParts[0].removeSuffix("***"))
+}
