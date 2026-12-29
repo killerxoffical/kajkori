@@ -11,7 +11,7 @@ import kotlinx.coroutines.tasks.await
 import com.kajkori.app.data.AppConfigRepository
 import com.kajkori.app.data.AppRemoteConfig
 import com.kajkori.app.data.AuthHelper
-import com.kajkori.app.data.CloudinaryImageUploader
+import com.kajkori.app.data.CloudflareR2ImageUploader
 import com.kajkori.app.data.DeviceBindResult
 import com.kajkori.app.data.FirestoreKajKoriRepository
 import com.kajkori.app.data.GoogleAccountCandidate
@@ -89,10 +89,10 @@ class KajKoriViewModel : ViewModel() {
     }
 
     private val imageUploader: ImageUploader = if (
-        BuildConfig.CLOUDINARY_CLOUD_NAME.isNotBlank() &&
-        !BuildConfig.CLOUDINARY_CLOUD_NAME.startsWith("YOUR_")
+        BuildConfig.USE_FIREBASE_BACKEND &&
+        BuildConfig.CLOUDFLARE_UPLOAD_URL.startsWith("https://")
     ) {
-        CloudinaryImageUploader()
+        CloudflareR2ImageUploader()
     } else {
         LocalMockImageUploader()
     }

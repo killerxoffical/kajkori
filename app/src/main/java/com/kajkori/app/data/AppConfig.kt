@@ -33,14 +33,20 @@ class AppConfigRepository {
         .build()
 
     /**
-     * Checks Cloudflare R2 `version.json` first (ZERO Firestore reads!),
-     * then falls back to Firestore `app_config/remote` if live Firebase is active.
+     * Checks Cloudflare Worker `version.json` first (ZERO Firestore reads!),
+     * falls back to GitHub raw `version.json`, and finally Firestore `app_config/remote`.
      */
     suspend fun fetchRemoteConfig(): AppRemoteConfig = withContext(Dispatchers.IO) {
         val r2Url = BuildConfig.R2_VERSION_JSON_URL
         if (r2Url.isNotBlank() && !r2Url.contains("YOUR_R2_PUBLIC_DOMAIN")) {
             val fromR2 = runCatching { fetchFromR2Json(r2Url) }.getOrNull()
             if (fromR2 != null) return@withContext fromR2
+        }
+
+        val ghUrl = BuildConfig.GITHUB_VERSION_JSON_URL
+        if (ghUrl.isNotBlank()) {
+            val fromGh = runCatching { fetchFromR2Json(ghUrl) }.getOrNull()
+            if (fromGh != null) return@withContext fromGh
         }
 
         if (BuildConfig.USE_FIREBASE_BACKEND) {

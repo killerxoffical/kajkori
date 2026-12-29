@@ -6,6 +6,6 @@
   "latestVersionCode": 7,
   "latestVersionName": "1.6.0",
   "forceUpdate": false,
-  "apkDownloadUrl": "https://github.com/ngmods503-oss/KajKori/releases/latest/download/KajKori-latest.apk",
+  "apkDownloadUrl": "https://github.com/killerxoffical/kajkori/releases/latest/download/KajKori-latest.apk",
   "releaseNotes": "• Applied Stitch layouts to Home, Job Details, Wallet, Profile, Maintenance, Update & Ban screens\n• Real in-app APK auto-updater with live download progress bar\n• Official dark app icon + pure white in-app design"
 }

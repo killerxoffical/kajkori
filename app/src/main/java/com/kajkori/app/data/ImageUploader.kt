@@ -23,9 +23,9 @@ interface ImageUploader {
 
 /**
  * Compresses proof screenshots on-device (max 1080px, ~72% quality -> ~60-120 KB)
- * and uploads to Cloudinary Free tier unsigned preset. No credit card or Telegram bot needed.
+ * and uploads to Cloudflare R2 via the Kaj Kori Worker (10 GB free storage, zero egress fees).
  */
-class CloudinaryImageUploader : ImageUploader {
+class CloudflareR2ImageUploader : ImageUploader {
     private val client = OkHttpClient.Builder()
         .connectTimeout(20, TimeUnit.SECONDS)
         .readTimeout(30, TimeUnit.SECONDS)
@@ -34,17 +34,14 @@ class CloudinaryImageUploader : ImageUploader {
     override suspend fun uploadProofImage(context: Context, uri: Uri): Result<String> =
         withContext(Dispatchers.IO) {
             runCatching {
-                val cloudName = BuildConfig.CLOUDINARY_CLOUD_NAME
-                val preset = BuildConfig.CLOUDINARY_UPLOAD_PRESET
-                require(cloudName.isNotBlank() && !cloudName.startsWith("YOUR_")) {
-                    "Cloudinary cloud name not configured yet."
+                val uploadUrl = BuildConfig.CLOUDFLARE_UPLOAD_URL
+                require(uploadUrl.startsWith("https://")) {
+                    "Cloudflare upload URL is not configured."
                 }
 
                 val compressedBytes = compressUriToJpeg(context, uri)
                 val body = MultipartBody.Builder()
                     .setType(MultipartBody.FORM)
-                    .addFormDataPart("upload_preset", preset)
-                    .addFormDataPart("folder", "kajkori_proofs")
                     .addFormDataPart(
                         "file",
                         "proof_${System.currentTimeMillis()}.jpg",
@@ -53,16 +50,17 @@ class CloudinaryImageUploader : ImageUploader {
                     .build()
 
                 val request = Request.Builder()
-                    .url("https://api.cloudinary.com/v1_1/$cloudName/image/upload")
+                    .url(uploadUrl)
                     .post(body)
                     .build()
 
                 client.newCall(request).execute().use { response ->
                     val raw = response.body?.string().orEmpty()
                     if (!response.isSuccessful) {
-                        throw IllegalStateException("Upload failed (${response.code})")
+                        throw IllegalStateException("Upload failed (HTTP ${response.code})")
                     }
-                    JSONObject(raw).getString("secure_url")
+                    val json = JSONObject(raw)
+                    json.optString("secure_url").ifBlank { json.getString("url") }
                 }
             }
         }
