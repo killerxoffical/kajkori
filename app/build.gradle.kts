@@ -25,7 +25,7 @@ android {
         buildConfigField("String", "CLOUDFLARE_UPLOAD_URL", "\"https://kajkori.ngmods503.workers.dev/upload\"")
         buildConfigField("String", "R2_VERSION_JSON_URL", "\"https://kajkori.ngmods503.workers.dev/version.json\"")
         buildConfigField("String", "GITHUB_VERSION_JSON_URL", "\"https://raw.githubusercontent.com/killerxoffical/kajkori/main/version.json\"")
-        buildConfigField("String", "R2_APK_DOWNLOAD_URL", "\"https://github.com/killerxoffical/kajkori/releases/latest/download/KajKori-latest.apk\"")
+        buildConfigField("String", "R2_APK_DOWNLOAD_URL", "\"https://kajkori.ngmods503.workers.dev/KajKori-latest.apk\"")
         buildConfigField("Boolean", "USE_FIREBASE_BACKEND", file("google-services.json").exists().toString())
     }
 

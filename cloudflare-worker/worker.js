@@ -21,7 +21,7 @@ const DEFAULT_VERSION_JSON = {
   latestVersionCode: 8,
   latestVersionName: "1.7.0",
   forceUpdate: false,
-  apkDownloadUrl: "https://github.com/killerxoffical/kajkori/releases/latest/download/KajKori-latest.apk",
+  apkDownloadUrl: "https://kajkori.ngmods503.workers.dev/KajKori-latest.apk",
   releaseNotes:
     "• Full Stitch Design System UI & 3D illustrations\n• Real in-app APK auto-updater\n• Official Kaj Kori logo & notification icon",
 };
