@@ -59,6 +59,7 @@ import androidx.navigation.navArgument
 import com.kajkori.app.data.PaymentMethod
 import com.kajkori.app.ui.components.DemoGoogleAccountPickerDialog
 import com.kajkori.app.ui.components.DeviceMismatchDialog
+import com.kajkori.app.ui.components.StitchToastHost
 import com.kajkori.app.ui.components.WelcomeBackDialog
 import com.kajkori.app.ui.screens.AccountSuspendedScreen
 import com.kajkori.app.ui.screens.DepositScreen
@@ -73,6 +74,7 @@ import com.kajkori.app.ui.screens.ProfileScreen
 import com.kajkori.app.ui.screens.ReviewProofsScreen
 import com.kajkori.app.ui.screens.SplashScreen
 import com.kajkori.app.ui.screens.SubmitProofScreen
+import com.kajkori.app.ui.screens.TermsPrivacyScreen
 import com.kajkori.app.ui.screens.UpdateDownloadingScreen
 import com.kajkori.app.ui.screens.UpdateScreen
 import com.kajkori.app.ui.screens.WalletScreen
@@ -105,6 +107,7 @@ fun KajKoriApp(vm: KajKoriViewModel = viewModel()) {
 
     val prefs = remember { context.getSharedPreferences("kajkori_prefs", Context.MODE_PRIVATE) }
     var showSplash by remember { mutableStateOf(true) }
+    var showTerms by remember { mutableStateOf(false) }
     var showOnboarding by remember {
         mutableStateOf(!prefs.getBoolean("onboarding_done", false))
     }
@@ -212,10 +215,15 @@ fun KajKoriApp(vm: KajKoriViewModel = viewModel()) {
         return
     }
 
+    if (showTerms) {
+        TermsPrivacyScreen(onBack = { showTerms = false })
+        return
+    }
+
     if (user == null) {
         Scaffold(
             containerColor = AppBackground,
-            snackbarHost = { SnackbarHost(snackbarHostState) }
+            snackbarHost = { StitchToastHost(snackbarHostState) }
         ) { padding ->
             Box(modifier = Modifier.padding(padding).fillMaxSize()) {
                 LoginScreen(
@@ -223,7 +231,8 @@ fun KajKoriApp(vm: KajKoriViewModel = viewModel()) {
                     isLiveFirebase = vm.isUsingFirebase,
                     boundMaskedEmail = state.boundMaskedEmail,
                     onGoogleSignInClick = { vm.onGoogleSignInClick(context) },
-                    onPreviewAppClick = { vm.enterPreviewMode() }
+                    onPreviewAppClick = { vm.enterPreviewMode() },
+                    onOpenTerms = { showTerms = true }
                 )
             }
         }
@@ -234,7 +243,7 @@ fun KajKoriApp(vm: KajKoriViewModel = viewModel()) {
 
         Scaffold(
             containerColor = AppBackground,
-            snackbarHost = { SnackbarHost(snackbarHostState) },
+            snackbarHost = { StitchToastHost(snackbarHostState) },
             bottomBar = {
                 if (showBottomBar) {
                     Surface(color = SurfaceWhite) {
@@ -393,6 +402,7 @@ fun KajKoriApp(vm: KajKoriViewModel = viewModel()) {
                         onPreviewMaintenance = { vm.setPreviewMaintenance(true) },
                         onPreviewUpdate = { vm.setPreviewUpdate(true) },
                         onPreviewSuspended = { vm.setPreviewSuspended(true) },
+                        onOpenTerms = { showTerms = true },
                         onSignOut = vm::signOut
                     )
                 }

@@ -154,6 +154,7 @@ fun OnboardingScreen(onFinish: () -> Unit) {
 
             HorizontalPager(
                 state = pagerState,
+                beyondViewportPageCount = 1,
                 modifier = Modifier.weight(1f)
             ) { idx ->
                 val slide = onboardingSlides[idx]

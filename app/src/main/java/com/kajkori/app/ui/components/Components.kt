@@ -723,3 +723,54 @@ fun PaymentBrandBadge(
         )
     }
 }
+
+/**
+ * Clean Stitch-styled floating light toast replacing the dark Material 3 Snackbar.
+ */
+@Composable
+fun StitchToastHost(hostState: androidx.compose.material3.SnackbarHostState) {
+    androidx.compose.material3.SnackbarHost(hostState = hostState) { data ->
+        val msg = data.visuals.message
+        val isError = msg.contains("fail", ignoreCase = true) ||
+            msg.contains("error", ignoreCase = true) ||
+            msg.contains("cancel", ignoreCase = true) ||
+            msg.contains("blocked", ignoreCase = true) ||
+            msg.contains("invalid", ignoreCase = true) ||
+            msg.contains("insufficient", ignoreCase = true)
+        val icon = if (isError) Icons.Rounded.Block else Icons.Rounded.CheckCircle
+        val iconTint = if (isError) ErrorRed else EmeraldPrimary
+        val bgTint = if (isError) ErrorSoft else SurfaceWhite
+        val borderTint = if (isError) ErrorBorder else CardBorder
+
+        Surface(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 10.dp),
+            shape = RoundedCornerShape(14.dp),
+            color = bgTint,
+            border = BorderStroke(1.dp, borderTint),
+            shadowElevation = 6.dp
+        ) {
+            Row(
+                modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = iconTint,
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(modifier = Modifier.width(10.dp))
+                Text(
+                    text = msg,
+                    style = MaterialTheme.typography.bodySmall.copy(
+                        color = TextPrimary,
+                        fontWeight = FontWeight.Medium
+                    ),
+                    modifier = Modifier.weight(1f)
+                )
+            }
+        }
+    }
+}

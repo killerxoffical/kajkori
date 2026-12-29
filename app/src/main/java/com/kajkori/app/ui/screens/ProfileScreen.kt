@@ -73,6 +73,7 @@ fun ProfileScreen(
     onPreviewMaintenance: () -> Unit,
     onPreviewUpdate: () -> Unit,
     onPreviewSuspended: () -> Unit,
+    onOpenTerms: () -> Unit = {},
     onSignOut: () -> Unit
 ) {
     var showSignOutDialog by remember { mutableStateOf(false) }
@@ -300,6 +301,30 @@ fun ProfileScreen(
                             style = MaterialTheme.typography.bodySmall.copy(color = TextSecondary)
                         )
                     }
+                }
+            }
+
+            // Terms & Privacy Policy link card
+            Surface(
+                onClick = onOpenTerms,
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp),
+                color = SurfaceSubtle,
+                border = BorderStroke(1.dp, CardBorder)
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        text = "Terms of Service & Privacy Policy",
+                        style = MaterialTheme.typography.titleSmall
+                    )
+                    Text(
+                        text = "View",
+                        style = MaterialTheme.typography.labelMedium.copy(color = EmeraldPrimary)
+                    )
                 }
             }
 

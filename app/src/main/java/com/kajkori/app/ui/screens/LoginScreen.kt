@@ -69,7 +69,8 @@ fun LoginScreen(
     isLiveFirebase: Boolean,
     boundMaskedEmail: String?,
     onGoogleSignInClick: () -> Unit,
-    onPreviewAppClick: () -> Unit
+    onPreviewAppClick: () -> Unit,
+    onOpenTerms: () -> Unit = {}
 ) {
     Box(
         modifier = Modifier
@@ -244,12 +245,14 @@ fun LoginScreen(
                     }
                 }
 
-                Spacer(modifier = Modifier.height(10.dp))
-                Text(
-                    text = "By continuing, you agree to Kaj Kori Terms & Privacy Policy.",
-                    style = MaterialTheme.typography.bodySmall.copy(color = TextMuted),
-                    textAlign = TextAlign.Center
-                )
+                Spacer(modifier = Modifier.height(6.dp))
+                TextButton(onClick = onOpenTerms) {
+                    Text(
+                        text = "By continuing, you agree to Kaj Kori Terms & Privacy Policy.",
+                        style = MaterialTheme.typography.bodySmall.copy(color = BrandBlueDark),
+                        textAlign = TextAlign.Center
+                    )
+                }
             }
         }
     }

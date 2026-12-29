@@ -80,10 +80,10 @@ fun SplashScreen(onFinished: () -> Unit) {
         launch {
             progressAnim.animateTo(
                 targetValue = 1f,
-                animationSpec = tween(durationMillis = 1450, easing = FastOutSlowInEasing)
+                animationSpec = tween(durationMillis = 850, easing = FastOutSlowInEasing)
             )
         }
-        delay(1600L)
+        delay(950L)
         onFinished()
     }
 
