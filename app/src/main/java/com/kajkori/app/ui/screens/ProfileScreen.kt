@@ -19,7 +19,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Logout
-import androidx.compose.material.icons.rounded.PhoneAndroid
+import androidx.compose.material.icons.rounded.PhonelinkLock
 import androidx.compose.material.icons.rounded.Verified
 import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material3.AlertDialog
@@ -40,22 +40,20 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.kajkori.app.BuildConfig
 import com.kajkori.app.data.UserProfile
-import com.kajkori.app.ui.components.AvatarInitials
+import com.kajkori.app.ui.components.UserAvatar
 import com.kajkori.app.ui.theme.AppBackground
 import com.kajkori.app.ui.theme.BrandBlueDark
 import com.kajkori.app.ui.theme.BrandBlueSoft
 import com.kajkori.app.ui.theme.BrandIndigoDeep
 import com.kajkori.app.ui.theme.CardBorder
-import com.kajkori.app.ui.theme.EmeraldBorder
 import com.kajkori.app.ui.theme.EmeraldPrimary
+import com.kajkori.app.ui.theme.EmeraldPrimaryDark
 import com.kajkori.app.ui.theme.EmeraldPrimarySoft
-import com.kajkori.app.ui.theme.ErrorBorder
 import com.kajkori.app.ui.theme.ErrorDark
 import com.kajkori.app.ui.theme.ErrorRed
 import com.kajkori.app.ui.theme.ErrorSoft
@@ -66,7 +64,7 @@ import com.kajkori.app.ui.theme.TextPrimary
 import com.kajkori.app.ui.theme.TextSecondary
 
 /**
- * Exact match to Stitch screen 12._profile with clean preview links for Maintenance, Update, and Suspended UI.
+ * Exact match to Stitch screen 12._profile.
  */
 @Composable
 fun ProfileScreen(
@@ -103,11 +101,8 @@ fun ProfileScreen(
                 ) {
                     Text(
                         text = "Verified",
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
-                        style = MaterialTheme.typography.labelSmall.copy(
-                            color = BrandBlueDark,
-                            fontWeight = FontWeight.Bold
-                        )
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                        style = MaterialTheme.typography.labelSmall.copy(color = BrandBlueDark)
                     )
                 }
             }
@@ -119,12 +114,12 @@ fun ProfileScreen(
                 .weight(1f)
                 .verticalScroll(rememberScrollState())
                 .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            // Stitch Profile Identity Card
+            // Stitch Profile Header Card
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(20.dp),
+                shape = RoundedCornerShape(16.dp),
                 color = SurfaceWhite,
                 border = BorderStroke(1.dp, CardBorder)
             ) {
@@ -132,7 +127,11 @@ fun ProfileScreen(
                     modifier = Modifier.padding(16.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    AvatarInitials(name = user.name, sizeDp = 62)
+                    UserAvatar(
+                        name = user.name,
+                        photoUrl = user.photoUrl,
+                        sizeDp = 64
+                    )
                     Spacer(modifier = Modifier.width(14.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -143,7 +142,7 @@ fun ProfileScreen(
                                 overflow = TextOverflow.Ellipsis,
                                 modifier = Modifier.weight(1f, fill = false)
                             )
-                            Spacer(modifier = Modifier.width(5.dp))
+                            Spacer(modifier = Modifier.width(6.dp))
                             Icon(
                                 imageVector = Icons.Rounded.Verified,
                                 contentDescription = "Verified",
@@ -151,9 +150,10 @@ fun ProfileScreen(
                                 modifier = Modifier.size(18.dp)
                             )
                         }
+                        Spacer(modifier = Modifier.height(2.dp))
                         Text(
                             text = user.email,
-                            style = MaterialTheme.typography.bodySmall,
+                            style = MaterialTheme.typography.bodySmall.copy(color = TextMuted),
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -163,7 +163,7 @@ fun ProfileScreen(
                             color = BrandBlueSoft
                         ) {
                             Row(
-                                modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp),
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Icon(
@@ -175,10 +175,7 @@ fun ProfileScreen(
                                 Spacer(modifier = Modifier.width(4.dp))
                                 Text(
                                     text = "Google Account Verified",
-                                    style = MaterialTheme.typography.labelSmall.copy(
-                                        color = BrandBlueDark,
-                                        fontWeight = FontWeight.SemiBold
-                                    ),
+                                    style = MaterialTheme.typography.labelSmall.copy(color = BrandBlueDark),
                                     maxLines = 1
                                 )
                             }
@@ -187,7 +184,7 @@ fun ProfileScreen(
                 }
             }
 
-            // Stitch 3-column stats row (Completed, Posted, Green-tinted Approval %)
+            // Stitch 3-Column Stats Row
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -199,14 +196,14 @@ fun ProfileScreen(
                     border = BorderStroke(1.dp, CardBorder)
                 ) {
                     Column(
-                        modifier = Modifier.padding(vertical = 14.dp, horizontal = 8.dp),
+                        modifier = Modifier.padding(14.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text(
                             text = user.jobsCompleted.toString(),
-                            style = MaterialTheme.typography.titleLarge.copy(
-                                fontWeight = FontWeight.Bold,
-                                color = TextPrimary
+                            style = MaterialTheme.typography.headlineMedium.copy(
+                                color = TextPrimary,
+                                fontFeatureSettings = "tnum"
                             )
                         )
                         Text(
@@ -223,14 +220,14 @@ fun ProfileScreen(
                     border = BorderStroke(1.dp, CardBorder)
                 ) {
                     Column(
-                        modifier = Modifier.padding(vertical = 14.dp, horizontal = 8.dp),
+                        modifier = Modifier.padding(14.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text(
                             text = user.jobsPosted.toString(),
-                            style = MaterialTheme.typography.titleLarge.copy(
-                                fontWeight = FontWeight.Bold,
-                                color = TextPrimary
+                            style = MaterialTheme.typography.headlineMedium.copy(
+                                color = TextPrimary,
+                                fontFeatureSettings = "tnum"
                             )
                         )
                         Text(
@@ -244,22 +241,22 @@ fun ProfileScreen(
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(16.dp),
                     color = EmeraldPrimarySoft,
-                    border = BorderStroke(1.dp, EmeraldBorder)
+                    border = BorderStroke(1.dp, CardBorder)
                 ) {
                     Column(
-                        modifier = Modifier.padding(vertical = 14.dp, horizontal = 8.dp),
+                        modifier = Modifier.padding(14.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text(
                             text = "${user.approvalRate}%",
-                            style = MaterialTheme.typography.titleLarge.copy(
-                                fontWeight = FontWeight.Bold,
-                                color = EmeraldPrimary
+                            style = MaterialTheme.typography.headlineMedium.copy(
+                                color = EmeraldPrimary,
+                                fontFeatureSettings = "tnum"
                             )
                         )
                         Text(
                             text = "Approval",
-                            style = MaterialTheme.typography.labelSmall.copy(color = TextPrimary),
+                            style = MaterialTheme.typography.labelSmall.copy(color = EmeraldPrimaryDark),
                             maxLines = 1
                         )
                     }
@@ -269,7 +266,7 @@ fun ProfileScreen(
             // Stitch Single-Device Binding Active Card
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(18.dp),
+                shape = RoundedCornerShape(16.dp),
                 color = SurfaceWhite,
                 border = BorderStroke(1.dp, CardBorder)
             ) {
@@ -285,7 +282,7 @@ fun ProfileScreen(
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
-                            imageVector = Icons.Rounded.PhoneAndroid,
+                            imageVector = Icons.Rounded.PhonelinkLock,
                             contentDescription = null,
                             tint = BrandIndigoDeep,
                             modifier = Modifier.size(20.dp)
@@ -295,9 +292,9 @@ fun ProfileScreen(
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = "Single-Device Binding Active",
-                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold)
+                            style = MaterialTheme.typography.titleSmall
                         )
-                        Spacer(modifier = Modifier.height(4.dp))
+                        Spacer(modifier = Modifier.height(2.dp))
                         Text(
                             text = "Your Kaj Kori account is locked to this Android device to protect your earnings and prevent duplicate accounts.",
                             style = MaterialTheme.typography.bodySmall.copy(color = TextSecondary)
@@ -306,7 +303,7 @@ fun ProfileScreen(
                 }
             }
 
-            // Compact Preview Controls for testing system screens
+            // Preview controls for Maintenance / Update / Ban Stitch screens
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),
@@ -321,31 +318,34 @@ fun ProfileScreen(
                     Spacer(modifier = Modifier.height(8.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         OutlinedButton(
                             onClick = onPreviewMaintenance,
                             modifier = Modifier.weight(1f),
                             shape = RoundedCornerShape(10.dp),
-                            border = BorderStroke(1.dp, CardBorder)
+                            border = BorderStroke(1.dp, CardBorder),
+                            colors = ButtonDefaults.outlinedButtonColors(containerColor = SurfaceWhite)
                         ) {
-                            Text("Maint.", color = TextPrimary, maxLines = 1)
+                            Text("Maint.", style = MaterialTheme.typography.labelSmall.copy(color = TextPrimary), maxLines = 1)
                         }
                         OutlinedButton(
                             onClick = onPreviewUpdate,
                             modifier = Modifier.weight(1f),
                             shape = RoundedCornerShape(10.dp),
-                            border = BorderStroke(1.dp, EmeraldBorder)
+                            border = BorderStroke(1.dp, CardBorder),
+                            colors = ButtonDefaults.outlinedButtonColors(containerColor = SurfaceWhite)
                         ) {
-                            Text("Update", color = EmeraldPrimary, maxLines = 1)
+                            Text("Update", style = MaterialTheme.typography.labelSmall.copy(color = EmeraldPrimary), maxLines = 1)
                         }
                         OutlinedButton(
                             onClick = onPreviewSuspended,
                             modifier = Modifier.weight(1f),
                             shape = RoundedCornerShape(10.dp),
-                            border = BorderStroke(1.dp, ErrorBorder)
+                            border = BorderStroke(1.dp, CardBorder),
+                            colors = ButtonDefaults.outlinedButtonColors(containerColor = SurfaceWhite)
                         ) {
-                            Text("Ban UI", color = ErrorRed, maxLines = 1)
+                            Text("Ban UI", style = MaterialTheme.typography.labelSmall.copy(color = ErrorRed), maxLines = 1)
                         }
                     }
                 }
@@ -358,9 +358,9 @@ fun ProfileScreen(
                 onClick = { showSignOutDialog = true },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(50.dp),
-                shape = RoundedCornerShape(14.dp),
-                border = BorderStroke(1.dp, ErrorBorder),
+                    .height(48.dp),
+                shape = RoundedCornerShape(12.dp),
+                border = BorderStroke(1.dp, ErrorRed.copy(alpha = 0.3f)),
                 colors = ButtonDefaults.outlinedButtonColors(containerColor = ErrorSoft)
             ) {
                 Icon(
@@ -372,13 +372,15 @@ fun ProfileScreen(
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = "Sign Out",
-                    color = ErrorDark,
-                    fontWeight = FontWeight.SemiBold
+                    style = MaterialTheme.typography.labelLarge.copy(color = ErrorDark)
                 )
             }
             Text(
                 text = "Kaj Kori Android · v${BuildConfig.VERSION_NAME}",
-                style = MaterialTheme.typography.labelSmall.copy(color = TextMuted),
+                style = MaterialTheme.typography.labelSmall.copy(
+                    color = TextMuted,
+                    fontFeatureSettings = "tnum"
+                ),
                 modifier = Modifier.fillMaxWidth(),
                 textAlign = TextAlign.Center
             )

@@ -1,31 +1,47 @@
 package com.kajkori.app.ui
 
+import android.content.Context
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.AccountBalanceWallet
+import androidx.compose.material.icons.outlined.AddCircleOutline
+import androidx.compose.material.icons.outlined.Assignment
+import androidx.compose.material.icons.outlined.PersonOutline
+import androidx.compose.material.icons.outlined.WorkOutline
 import androidx.compose.material.icons.rounded.AccountBalanceWallet
-import androidx.compose.material.icons.rounded.AddCircleOutline
+import androidx.compose.material.icons.rounded.AddCircle
 import androidx.compose.material.icons.rounded.Assignment
-import androidx.compose.material.icons.rounded.PersonOutline
-import androidx.compose.material.icons.rounded.WorkOutline
+import androidx.compose.material.icons.rounded.Person
+import androidx.compose.material.icons.rounded.Work
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import android.content.Context
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -59,18 +75,22 @@ import com.kajkori.app.ui.screens.UpdateDownloadingScreen
 import com.kajkori.app.ui.screens.UpdateScreen
 import com.kajkori.app.ui.screens.WalletScreen
 import com.kajkori.app.ui.theme.AppBackground
+import com.kajkori.app.ui.theme.CardBorder
 import com.kajkori.app.ui.theme.EmeraldPrimary
-import com.kajkori.app.ui.theme.EmeraldPrimaryDark
-import com.kajkori.app.ui.theme.EmeraldPrimarySoft
 import com.kajkori.app.ui.theme.SurfaceWhite
 import com.kajkori.app.ui.theme.TextMuted
 
-private enum class BottomTab(val route: String, val label: String, val icon: ImageVector) {
-    HOME("home", "Jobs", Icons.Rounded.WorkOutline),
-    MY_JOBS("my_jobs", "My Jobs", Icons.Rounded.Assignment),
-    POST("post", "Post", Icons.Rounded.AddCircleOutline),
-    WALLET("wallet", "Wallet", Icons.Rounded.AccountBalanceWallet),
-    PROFILE("profile", "Profile", Icons.Rounded.PersonOutline)
+private enum class BottomTab(
+    val route: String,
+    val label: String,
+    val activeIcon: ImageVector,
+    val inactiveIcon: ImageVector
+) {
+    HOME("home", "Jobs", Icons.Rounded.Work, Icons.Outlined.WorkOutline),
+    MY_JOBS("my_jobs", "My Jobs", Icons.Rounded.Assignment, Icons.Outlined.Assignment),
+    POST("post", "Post", Icons.Rounded.AddCircle, Icons.Outlined.AddCircleOutline),
+    WALLET("wallet", "Wallet", Icons.Rounded.AccountBalanceWallet, Icons.Outlined.AccountBalanceWallet),
+    PROFILE("profile", "Profile", Icons.Rounded.Person, Icons.Outlined.PersonOutline)
 }
 
 @Composable
@@ -198,43 +218,58 @@ fun KajKoriApp(vm: KajKoriViewModel = viewModel()) {
             snackbarHost = { SnackbarHost(snackbarHostState) },
             bottomBar = {
                 if (showBottomBar) {
-                    NavigationBar(
-                        containerColor = SurfaceWhite,
-                        tonalElevation = 2.dp
-                    ) {
-                        BottomTab.entries.forEach { tab ->
-                            val selected = currentRoute == tab.route
-                            NavigationBarItem(
-                                selected = selected,
-                                onClick = {
-                                    navController.navigate(tab.route) {
-                                        popUpTo(navController.graph.findStartDestination().id) {
-                                            saveState = true
-                                        }
-                                        launchSingleTop = true
-                                        restoreState = true
+                    Surface(color = SurfaceWhite) {
+                        Column(modifier = Modifier.navigationBarsPadding()) {
+                            HorizontalDivider(color = CardBorder)
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 8.dp, vertical = 8.dp),
+                                horizontalArrangement = Arrangement.SpaceEvenly,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                BottomTab.entries.forEach { tab ->
+                                    val selected = currentRoute == tab.route
+                                    val tint = if (selected) EmeraldPrimary else TextMuted
+                                    Column(
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .clickable(
+                                                interactionSource = remember { MutableInteractionSource() },
+                                                indication = null
+                                            ) {
+                                                navController.navigate(tab.route) {
+                                                    popUpTo(navController.graph.findStartDestination().id) {
+                                                        saveState = true
+                                                    }
+                                                    launchSingleTop = true
+                                                    restoreState = true
+                                                }
+                                            }
+                                            .padding(vertical = 4.dp),
+                                        horizontalAlignment = Alignment.CenterHorizontally,
+                                        verticalArrangement = Arrangement.Center
+                                    ) {
+                                        Icon(
+                                            imageVector = if (selected) tab.activeIcon else tab.inactiveIcon,
+                                            contentDescription = tab.label,
+                                            tint = tint,
+                                            modifier = Modifier.size(22.dp)
+                                        )
+                                        Spacer(modifier = Modifier.height(2.dp))
+                                        Text(
+                                            text = tab.label,
+                                            style = MaterialTheme.typography.labelSmall.copy(
+                                                color = tint,
+                                                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium
+                                            ),
+                                            maxLines = 1,
+                                            softWrap = false,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
                                     }
-                                },
-                                icon = {
-                                    Icon(imageVector = tab.icon, contentDescription = tab.label)
-                                },
-                                label = {
-                                    Text(
-                                        text = tab.label,
-                                        maxLines = 1,
-                                        softWrap = false,
-                                        overflow = TextOverflow.Ellipsis,
-                                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal
-                                    )
-                                },
-                                colors = NavigationBarItemDefaults.colors(
-                                    selectedIconColor = EmeraldPrimaryDark,
-                                    selectedTextColor = EmeraldPrimaryDark,
-                                    indicatorColor = EmeraldPrimarySoft,
-                                    unselectedIconColor = TextMuted,
-                                    unselectedTextColor = TextMuted
-                                )
-                            )
+                                }
+                            }
                         }
                     }
                 }

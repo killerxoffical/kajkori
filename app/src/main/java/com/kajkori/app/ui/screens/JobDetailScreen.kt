@@ -20,7 +20,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.AssignmentTurnedIn
+import androidx.compose.material.icons.rounded.FactCheck
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material.icons.rounded.Verified
@@ -29,7 +29,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -39,6 +38,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -47,8 +47,7 @@ import com.kajkori.app.data.JobItem
 import com.kajkori.app.data.Submission
 import com.kajkori.app.data.SubmissionStatus
 import com.kajkori.app.data.formatTaka
-import com.kajkori.app.ui.components.AvatarInitials
-import com.kajkori.app.ui.theme.AmberBorder
+import com.kajkori.app.ui.components.UserAvatar
 import com.kajkori.app.ui.theme.AmberDark
 import com.kajkori.app.ui.theme.AmberSoft
 import com.kajkori.app.ui.theme.AppBackground
@@ -56,12 +55,12 @@ import com.kajkori.app.ui.theme.BrandBlueDark
 import com.kajkori.app.ui.theme.BrandBlueSoft
 import com.kajkori.app.ui.theme.BrandIndigoDeep
 import com.kajkori.app.ui.theme.CardBorder
-import com.kajkori.app.ui.theme.EmeraldBorder
 import com.kajkori.app.ui.theme.EmeraldPrimary
 import com.kajkori.app.ui.theme.EmeraldPrimaryBright
 import com.kajkori.app.ui.theme.EmeraldPrimaryDark
 import com.kajkori.app.ui.theme.EmeraldPrimarySoft
 import com.kajkori.app.ui.theme.ErrorBorder
+import com.kajkori.app.ui.theme.ErrorDark
 import com.kajkori.app.ui.theme.ErrorRed
 import com.kajkori.app.ui.theme.ErrorSoft
 import com.kajkori.app.ui.theme.SurfaceSubtle
@@ -95,53 +94,57 @@ fun JobDetailScreen(
         containerColor = AppBackground,
         topBar = {
             Surface(color = SurfaceWhite) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 12.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Surface(
-                        onClick = onBack,
-                        shape = CircleShape,
-                        color = SurfaceSubtle,
-                        modifier = Modifier.size(38.dp)
+                Column {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                                contentDescription = "Back",
-                                tint = TextPrimary,
-                                modifier = Modifier.size(20.dp)
+                        Surface(
+                            onClick = onBack,
+                            shape = CircleShape,
+                            color = SurfaceSubtle,
+                            border = BorderStroke(1.dp, CardBorder),
+                            modifier = Modifier.size(36.dp)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                                    contentDescription = "Back",
+                                    tint = TextPrimary,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            }
+                        }
+                        Spacer(modifier = Modifier.width(10.dp))
+                        Text(
+                            text = "Job Details",
+                            style = MaterialTheme.typography.titleMedium,
+                            modifier = Modifier.weight(1f),
+                            maxLines = 1
+                        )
+                        Surface(
+                            shape = RoundedCornerShape(50),
+                            color = BrandBlueSoft
+                        ) {
+                            Text(
+                                text = job.jobCategory.label,
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
+                                style = MaterialTheme.typography.labelSmall.copy(
+                                    color = BrandBlueDark,
+                                    fontWeight = FontWeight.SemiBold
+                                ),
+                                maxLines = 1
                             )
                         }
                     }
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Text(
-                        text = "Job Details",
-                        style = MaterialTheme.typography.titleLarge,
-                        modifier = Modifier.weight(1f),
-                        maxLines = 1
-                    )
-                    Surface(
-                        shape = RoundedCornerShape(50),
-                        color = BrandBlueSoft
-                    ) {
-                        Text(
-                            text = job.jobCategory.label,
-                            modifier = Modifier.padding(horizontal = 11.dp, vertical = 5.dp),
-                            style = MaterialTheme.typography.labelSmall.copy(
-                                color = BrandBlueDark,
-                                fontWeight = FontWeight.SemiBold
-                            ),
-                            maxLines = 1
-                        )
-                    }
+                    HorizontalDivider(color = CardBorder)
                 }
             }
         },
         bottomBar = {
-            Surface(color = SurfaceWhite, shadowElevation = 4.dp) {
+            Surface(color = SurfaceWhite) {
                 Column {
                     HorizontalDivider(color = CardBorder)
                     Row(
@@ -150,44 +153,53 @@ fun JobDetailScreen(
                             .navigationBarsPadding()
                             .padding(horizontal = 16.dp, vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(14.dp)
+                        horizontalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
                         when {
                             isPoster -> {
                                 Button(
                                     onClick = onOpenReviewProofs,
-                                    modifier = Modifier.fillMaxWidth().height(50.dp),
+                                    modifier = Modifier.fillMaxWidth().height(48.dp),
                                     shape = RoundedCornerShape(12.dp),
                                     colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary)
                                 ) {
-                                    Text("Review Submitted Proofs", color = SurfaceWhite, fontWeight = FontWeight.SemiBold)
+                                    Text(
+                                        text = "Review Submitted Proofs",
+                                        style = MaterialTheme.typography.labelLarge.copy(color = SurfaceWhite)
+                                    )
                                 }
                             }
                             existingSubmission?.submissionStatus == SubmissionStatus.TAKEN -> {
                                 Button(
                                     onClick = { onOpenSubmitProof(existingSubmission) },
-                                    modifier = Modifier.fillMaxWidth().height(50.dp),
+                                    modifier = Modifier.fillMaxWidth().height(48.dp),
                                     shape = RoundedCornerShape(12.dp),
                                     colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary)
                                 ) {
-                                    Text("Submit Proof Now", color = SurfaceWhite, fontWeight = FontWeight.SemiBold)
+                                    Text(
+                                        text = "Submit Proof Now",
+                                        style = MaterialTheme.typography.labelLarge.copy(color = SurfaceWhite)
+                                    )
                                 }
                             }
                             existingSubmission?.submissionStatus == SubmissionStatus.REJECTED -> {
                                 Button(
                                     onClick = { onOpenSubmitProof(existingSubmission) },
-                                    modifier = Modifier.fillMaxWidth().height(50.dp),
+                                    modifier = Modifier.fillMaxWidth().height(48.dp),
                                     shape = RoundedCornerShape(12.dp),
                                     colors = ButtonDefaults.buttonColors(containerColor = ErrorRed)
                                 ) {
-                                    Text("Fix & Resubmit Proof", color = SurfaceWhite, fontWeight = FontWeight.SemiBold)
+                                    Text(
+                                        text = "Fix & Resubmit Proof",
+                                        style = MaterialTheme.typography.labelLarge.copy(color = SurfaceWhite)
+                                    )
                                 }
                             }
                             existingSubmission != null -> {
                                 Button(
                                     onClick = {},
                                     enabled = false,
-                                    modifier = Modifier.fillMaxWidth().height(50.dp),
+                                    modifier = Modifier.fillMaxWidth().height(48.dp),
                                     shape = RoundedCornerShape(12.dp)
                                 ) {
                                     Text(existingSubmission.submissionStatus.label)
@@ -201,9 +213,9 @@ fun JobDetailScreen(
                                     )
                                     Text(
                                         text = job.rewardAmount.formatTaka(),
-                                        style = MaterialTheme.typography.titleLarge.copy(
+                                        style = MaterialTheme.typography.headlineMedium.copy(
                                             color = EmeraldPrimary,
-                                            fontWeight = FontWeight.Bold
+                                            fontFeatureSettings = "tnum"
                                         ),
                                         maxLines = 1
                                     )
@@ -211,7 +223,7 @@ fun JobDetailScreen(
                                 Button(
                                     onClick = onTakeJob,
                                     enabled = !isFull && !isTaking,
-                                    modifier = Modifier.weight(1f).height(50.dp),
+                                    modifier = Modifier.weight(1f).height(48.dp),
                                     shape = RoundedCornerShape(12.dp),
                                     colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary)
                                 ) {
@@ -224,8 +236,7 @@ fun JobDetailScreen(
                                     } else {
                                         Text(
                                             text = if (isFull) "Slots Full" else "Take a Job",
-                                            color = SurfaceWhite,
-                                            fontWeight = FontWeight.SemiBold,
+                                            style = MaterialTheme.typography.labelLarge.copy(color = SurfaceWhite),
                                             maxLines = 1
                                         )
                                     }
@@ -242,15 +253,15 @@ fun JobDetailScreen(
                 .fillMaxSize()
                 .padding(padding)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+                .padding(horizontal = 16.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            // Stitch Soft-Mint Hero Card
+            // Stitch Mint Hero Card (#F0FDF4, 1dp #E5E7EB border, 16dp radius)
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(20.dp),
+                shape = RoundedCornerShape(16.dp),
                 color = EmeraldPrimarySoft,
-                border = BorderStroke(1.dp, EmeraldBorder)
+                border = BorderStroke(1.dp, CardBorder)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Row(
@@ -261,7 +272,7 @@ fun JobDetailScreen(
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = job.title,
-                                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                                style = MaterialTheme.typography.headlineMedium,
                                 maxLines = 3,
                                 overflow = TextOverflow.Ellipsis
                             )
@@ -270,11 +281,11 @@ fun JobDetailScreen(
                                 text = "${job.rewardAmount.formatTaka()} per completion",
                                 style = MaterialTheme.typography.titleSmall.copy(
                                     color = EmeraldPrimaryDark,
-                                    fontWeight = FontWeight.SemiBold
+                                    fontFeatureSettings = "tnum"
                                 )
                             )
                         }
-                        Spacer(modifier = Modifier.width(8.dp))
+                        Spacer(modifier = Modifier.width(10.dp))
                         Surface(
                             shape = RoundedCornerShape(50),
                             color = SurfaceWhite,
@@ -283,7 +294,10 @@ fun JobDetailScreen(
                             Text(
                                 text = "~${job.estimatedMinutes} min",
                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                                style = MaterialTheme.typography.labelSmall.copy(color = TextSecondary),
+                                style = MaterialTheme.typography.labelSmall.copy(
+                                    color = TextSecondary,
+                                    fontFeatureSettings = "tnum"
+                                ),
                                 maxLines = 1
                             )
                         }
@@ -302,10 +316,10 @@ fun JobDetailScreen(
                 }
             }
 
-            // Stitch Poster Card with Escrow Locked Pill
+            // Stitch Poster Info & Full Slot Progress
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(18.dp),
+                shape = RoundedCornerShape(16.dp),
                 color = SurfaceWhite,
                 border = BorderStroke(1.dp, CardBorder)
             ) {
@@ -314,13 +328,13 @@ fun JobDetailScreen(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        AvatarInitials(name = job.posterName, sizeDp = 42)
+                        UserAvatar(name = job.posterName, sizeDp = 40)
                         Spacer(modifier = Modifier.width(10.dp))
                         Column(modifier = Modifier.weight(1f)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(
                                     text = job.posterName,
-                                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                                    style = MaterialTheme.typography.titleSmall,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
                                     modifier = Modifier.weight(1f, fill = false)
@@ -337,7 +351,10 @@ fun JobDetailScreen(
                             }
                             Text(
                                 text = "Verified Poster · Escrow backed",
-                                style = MaterialTheme.typography.bodySmall.copy(color = TextMuted)
+                                style = MaterialTheme.typography.labelSmall.copy(
+                                    color = TextMuted,
+                                    fontWeight = FontWeight.Normal
+                                )
                             )
                         }
                         Spacer(modifier = Modifier.width(8.dp))
@@ -347,9 +364,9 @@ fun JobDetailScreen(
                         ) {
                             Text(
                                 text = "Escrow Locked",
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                                 style = MaterialTheme.typography.labelSmall.copy(
-                                    color = EmeraldPrimary,
+                                    color = EmeraldPrimaryDark,
                                     fontWeight = FontWeight.SemiBold
                                 ),
                                 maxLines = 1
@@ -363,7 +380,7 @@ fun JobDetailScreen(
                         progress = { job.progressFraction },
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(6.dp)
+                            .height(8.dp)
                             .clip(RoundedCornerShape(50)),
                         color = EmeraldPrimaryBright,
                         trackColor = SurfaceSubtle,
@@ -372,7 +389,10 @@ fun JobDetailScreen(
                     Spacer(modifier = Modifier.height(6.dp))
                     Text(
                         text = "${job.takenCount} / ${job.maxSlots} slots taken · ${job.remainingSlots} slots remaining",
-                        style = MaterialTheme.typography.bodySmall.copy(color = TextMuted)
+                        style = MaterialTheme.typography.labelSmall.copy(
+                            color = TextMuted,
+                            fontFeatureSettings = "tnum"
+                        )
                     )
                 }
             }
@@ -392,21 +412,21 @@ fun JobDetailScreen(
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = "Previous Proof Rejected",
-                                style = MaterialTheme.typography.titleSmall.copy(color = ErrorRed, fontWeight = FontWeight.Bold)
+                                style = MaterialTheme.typography.titleSmall.copy(color = ErrorDark)
                             )
                             Text(
                                 text = existingSubmission.rejectionReason,
-                                style = MaterialTheme.typography.bodySmall.copy(color = TextPrimary)
+                                style = MaterialTheme.typography.bodySmall.copy(color = ErrorDark)
                             )
                         }
                     }
                 }
             }
 
-            // Stitch Step-by-Step Instructions with numbered circles
+            // Stitch Step-by-Step Instructions Card
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(18.dp),
+                shape = RoundedCornerShape(16.dp),
                 color = SurfaceWhite,
                 border = BorderStroke(1.dp, CardBorder)
             ) {
@@ -418,23 +438,26 @@ fun JobDetailScreen(
                     Spacer(modifier = Modifier.height(12.dp))
                     stepLines.forEachIndexed { idx, line ->
                         Row(
-                            modifier = Modifier.fillMaxWidth().padding(bottom = 10.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(bottom = if (idx < stepLines.lastIndex) 10.dp else 0.dp),
                             verticalAlignment = Alignment.Top
                         ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(24.dp)
-                                    .clip(CircleShape)
-                                    .background(SurfaceSubtle),
-                                contentAlignment = Alignment.Center
+                            Surface(
+                                modifier = Modifier.size(24.dp),
+                                shape = CircleShape,
+                                color = SurfaceSubtle,
+                                border = BorderStroke(1.dp, CardBorder)
                             ) {
-                                Text(
-                                    text = "${idx + 1}",
-                                    style = MaterialTheme.typography.labelSmall.copy(
-                                        color = TextPrimary,
-                                        fontWeight = FontWeight.Bold
+                                Box(contentAlignment = Alignment.Center) {
+                                    Text(
+                                        text = "${idx + 1}",
+                                        style = MaterialTheme.typography.labelSmall.copy(
+                                            color = TextPrimary,
+                                            fontFeatureSettings = "tnum"
+                                        )
                                     )
-                                )
+                                }
                             }
                             Spacer(modifier = Modifier.width(10.dp))
                             Text(
@@ -447,17 +470,17 @@ fun JobDetailScreen(
                 }
             }
 
-            // Stitch Required Proof Card with Amber timer callout
+            // Stitch Required Proof & Timer Rule Card
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(18.dp),
+                shape = RoundedCornerShape(16.dp),
                 color = SurfaceSubtle,
                 border = BorderStroke(1.dp, CardBorder)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
-                            imageVector = Icons.Rounded.AssignmentTurnedIn,
+                            imageVector = Icons.Rounded.FactCheck,
                             contentDescription = null,
                             tint = EmeraldPrimary,
                             modifier = Modifier.size(18.dp)
@@ -465,23 +488,23 @@ fun JobDetailScreen(
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = "Required Proof",
-                            style = MaterialTheme.typography.titleMedium
+                            style = MaterialTheme.typography.titleSmall
                         )
                     }
-                    Spacer(modifier = Modifier.height(6.dp))
+                    Spacer(modifier = Modifier.height(8.dp))
                     Text(
                         text = job.proofRequirement.ifBlank { job.requiredProofType.hint },
                         style = MaterialTheme.typography.bodyMedium.copy(color = TextSecondary)
                     )
-                    Spacer(modifier = Modifier.height(12.dp))
+                    Spacer(modifier = Modifier.height(10.dp))
                     Surface(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(12.dp),
                         color = AmberSoft,
-                        border = BorderStroke(1.dp, AmberBorder)
+                        border = BorderStroke(1.dp, CardBorder)
                     ) {
                         Row(
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Icon(
@@ -493,16 +516,13 @@ fun JobDetailScreen(
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
                                 text = "30-minute timer starts when you tap Take a Job",
-                                style = MaterialTheme.typography.labelSmall.copy(
-                                    color = AmberDark,
-                                    fontWeight = FontWeight.SemiBold
-                                )
+                                style = MaterialTheme.typography.labelSmall.copy(color = AmberDark)
                             )
                         }
                     }
                 }
             }
-            Spacer(modifier = Modifier.height(12.dp))
+            Spacer(modifier = Modifier.height(6.dp))
         }
     }
 }
@@ -511,12 +531,12 @@ fun JobDetailScreen(
 private fun StitchStatBox(
     label: String,
     value: String,
-    valueColor: androidx.compose.ui.graphics.Color,
+    valueColor: Color,
     modifier: Modifier = Modifier
 ) {
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(12.dp),
         color = SurfaceWhite,
         border = BorderStroke(1.dp, CardBorder)
     ) {
@@ -526,9 +546,9 @@ private fun StitchStatBox(
         ) {
             Text(
                 text = value,
-                style = MaterialTheme.typography.titleLarge.copy(
+                style = MaterialTheme.typography.titleMedium.copy(
                     color = valueColor,
-                    fontWeight = FontWeight.Bold
+                    fontFeatureSettings = "tnum"
                 ),
                 maxLines = 1
             )

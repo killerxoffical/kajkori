@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AccountCircle
 import androidx.compose.material.icons.rounded.Block
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Schedule
@@ -45,8 +44,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
-import com.kajkori.app.R
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -54,29 +53,45 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import coil.compose.SubcomposeAsyncImage
+import com.kajkori.app.R
 import com.kajkori.app.data.GoogleAccountCandidate
 import com.kajkori.app.data.SubmissionStatus
 import com.kajkori.app.data.UserProfile
 import com.kajkori.app.data.formatTaka
-import com.kajkori.app.ui.theme.AmberBorder
+import com.kajkori.app.ui.theme.AmberDark
 import com.kajkori.app.ui.theme.AmberSoft
-import com.kajkori.app.ui.theme.AmberWarning
+import com.kajkori.app.ui.theme.BrandBlueDark
+import com.kajkori.app.ui.theme.BrandBlueSoft
+import com.kajkori.app.ui.theme.BrandIndigoDeep
 import com.kajkori.app.ui.theme.CardBorder
-import com.kajkori.app.ui.theme.EmeraldBorder
+import com.kajkori.app.ui.theme.CardBorderStrong
 import com.kajkori.app.ui.theme.EmeraldPrimary
+import com.kajkori.app.ui.theme.EmeraldPrimaryBright
 import com.kajkori.app.ui.theme.EmeraldPrimaryDark
 import com.kajkori.app.ui.theme.EmeraldPrimarySoft
 import com.kajkori.app.ui.theme.ErrorBorder
+import com.kajkori.app.ui.theme.ErrorDark
 import com.kajkori.app.ui.theme.ErrorRed
 import com.kajkori.app.ui.theme.ErrorSoft
-import com.kajkori.app.ui.theme.InfoBlue
-import com.kajkori.app.ui.theme.InfoBorder
-import com.kajkori.app.ui.theme.InfoSoft
 import com.kajkori.app.ui.theme.SurfaceSubtle
 import com.kajkori.app.ui.theme.SurfaceWhite
 import com.kajkori.app.ui.theme.TextMuted
 import com.kajkori.app.ui.theme.TextPrimary
 import com.kajkori.app.ui.theme.TextSecondary
+
+@Composable
+fun KajKoriMark(
+    sizeDp: Int = 28,
+    modifier: Modifier = Modifier
+) {
+    Image(
+        painter = painterResource(id = R.drawable.ic_kajkori_mark),
+        contentDescription = "Kaj Kori",
+        contentScale = ContentScale.Fit,
+        modifier = modifier.size(sizeDp.dp)
+    )
+}
 
 @Composable
 fun KajKoriCard(
@@ -86,14 +101,14 @@ fun KajKoriCard(
     content: @Composable ColumnScope.() -> Unit
 ) {
     val cardModifier = if (onClick != null) {
-        modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).clickable(onClick = onClick)
+        modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable(onClick = onClick)
     } else {
         modifier.fillMaxWidth()
     }
 
     Card(
         modifier = cardModifier,
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(16.dp),
         colors = CardDefaults.cardColors(containerColor = SurfaceWhite),
         border = BorderStroke(1.dp, CardBorder),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
@@ -105,20 +120,21 @@ fun KajKoriCard(
 @Composable
 fun RewardBadge(
     amount: Double,
+    prefix: String = "",
     modifier: Modifier = Modifier
 ) {
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(10.dp),
-        color = com.kajkori.app.ui.theme.MoneyGreenSoft,
-        border = BorderStroke(1.dp, com.kajkori.app.ui.theme.MoneyGreenBorder)
+        shape = RoundedCornerShape(50),
+        color = EmeraldPrimarySoft
     ) {
         Text(
-            text = amount.formatTaka(),
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-            style = MaterialTheme.typography.titleSmall.copy(
-                color = com.kajkori.app.ui.theme.MoneyGreen,
-                fontWeight = FontWeight.Bold
+            text = "$prefix${amount.formatTaka()}",
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+            style = MaterialTheme.typography.labelMedium.copy(
+                color = EmeraldPrimaryDark,
+                fontWeight = FontWeight.SemiBold,
+                fontFeatureSettings = "tnum"
             ),
             maxLines = 1,
             softWrap = false
@@ -142,7 +158,7 @@ fun InfoPill(
         border = borderColor?.let { BorderStroke(1.dp, it) }
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp),
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
@@ -158,7 +174,8 @@ fun InfoPill(
                 text = text,
                 style = MaterialTheme.typography.labelSmall.copy(
                     color = contentColor,
-                    fontWeight = FontWeight.SemiBold
+                    fontWeight = FontWeight.SemiBold,
+                    fontFeatureSettings = "tnum"
                 ),
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -170,17 +187,16 @@ fun InfoPill(
 
 @Composable
 fun SubmissionStatusBadge(status: SubmissionStatus) {
-    val (bg, fg, border) = when (status) {
-        SubmissionStatus.TAKEN -> Triple(InfoSoft, InfoBlue, InfoBorder)
-        SubmissionStatus.SUBMITTED -> Triple(AmberSoft, AmberWarning, AmberBorder)
-        SubmissionStatus.APPROVED -> Triple(EmeraldPrimarySoft, EmeraldPrimaryDark, EmeraldBorder)
-        SubmissionStatus.REJECTED -> Triple(ErrorSoft, ErrorRed, ErrorBorder)
+    val (bg, fg) = when (status) {
+        SubmissionStatus.TAKEN -> BrandBlueSoft to BrandBlueDark
+        SubmissionStatus.SUBMITTED -> AmberSoft to AmberDark
+        SubmissionStatus.APPROVED -> EmeraldPrimarySoft to EmeraldPrimaryDark
+        SubmissionStatus.REJECTED -> ErrorSoft to ErrorDark
     }
     InfoPill(
         text = status.label,
         containerColor = bg,
-        contentColor = fg,
-        borderColor = border
+        contentColor = fg
     )
 }
 
@@ -189,43 +205,40 @@ fun SlotProgressBar(
     taken: Int,
     max: Int,
     completed: Int? = null,
+    pending: Int? = null,
     modifier: Modifier = Modifier
 ) {
     val fraction = if (max <= 0) 0f else (taken.toFloat() / max.toFloat()).coerceIn(0f, 1f)
     val remaining = (max - taken).coerceAtLeast(0)
 
     Column(modifier = modifier.fillMaxWidth()) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = "$taken / $max taken",
-                style = MaterialTheme.typography.labelSmall.copy(color = TextSecondary),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            Text(
-                text = if (completed != null) "$completed done · $remaining left" else "$remaining left",
-                style = MaterialTheme.typography.labelSmall.copy(
-                    color = if (remaining > 0) EmeraldPrimaryDark else ErrorRed,
-                    fontWeight = FontWeight.SemiBold
-                ),
-                maxLines = 1,
-                softWrap = false
-            )
-        }
-        Spacer(modifier = Modifier.height(6.dp))
         LinearProgressIndicator(
             progress = { fraction },
             modifier = Modifier
                 .fillMaxWidth()
                 .height(6.dp)
                 .clip(RoundedCornerShape(50)),
-            color = if (remaining > 0) EmeraldPrimary else ErrorRed,
+            color = if (remaining > 0) EmeraldPrimaryBright else ErrorRed,
             trackColor = SurfaceSubtle,
             strokeCap = StrokeCap.Round
+        )
+        Spacer(modifier = Modifier.height(6.dp))
+        val summaryText = when {
+            completed != null && pending != null ->
+                "$taken / $max taken · $completed approved · $pending pending"
+            completed != null ->
+                "$taken / $max taken · $completed done · $remaining left"
+            else ->
+                "$taken / $max taken · $remaining left"
+        }
+        Text(
+            text = summaryText,
+            style = MaterialTheme.typography.labelSmall.copy(
+                color = TextMuted,
+                fontFeatureSettings = "tnum"
+            ),
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
         )
     }
 }
@@ -250,7 +263,7 @@ fun AvatarInitials(
             .size(sizeDp.dp)
             .clip(CircleShape)
             .background(containerColor)
-            .border(1.dp, EmeraldBorder, CircleShape),
+            .border(1.dp, CardBorder, CircleShape),
         contentAlignment = Alignment.Center
     ) {
         Text(
@@ -260,6 +273,30 @@ fun AvatarInitials(
             fontSize = (sizeDp * 0.36f).sp,
             maxLines = 1
         )
+    }
+}
+
+@Composable
+fun UserAvatar(
+    name: String,
+    photoUrl: String = "",
+    sizeDp: Int = 40,
+    modifier: Modifier = Modifier
+) {
+    if (photoUrl.isNotBlank()) {
+        SubcomposeAsyncImage(
+            model = photoUrl,
+            contentDescription = name,
+            contentScale = ContentScale.Crop,
+            modifier = modifier
+                .size(sizeDp.dp)
+                .clip(CircleShape)
+                .border(1.dp, CardBorder, CircleShape),
+            loading = { AvatarInitials(name = name, sizeDp = sizeDp) },
+            error = { AvatarInitials(name = name, sizeDp = sizeDp) }
+        )
+    } else {
+        AvatarInitials(name = name, sizeDp = sizeDp)
     }
 }
 
@@ -309,7 +346,7 @@ fun EmptyStateCard(
                     shape = RoundedCornerShape(12.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary)
                 ) {
-                    Text(text = actionLabel, maxLines = 1)
+                    Text(text = actionLabel, color = SurfaceWhite, maxLines = 1)
                 }
             }
         }
@@ -317,7 +354,7 @@ fun EmptyStateCard(
 }
 
 /**
- * Polished "Welcome Back" popup shown on auto-login or returning Google sign-in.
+ * Exact match to Stitch 4._welcome_back_popup_modal.
  */
 @Composable
 fun WelcomeBackDialog(
@@ -329,111 +366,127 @@ fun WelcomeBackDialog(
         onDismissRequest = onContinue,
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
-        Surface(
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 24.dp),
-            shape = RoundedCornerShape(24.dp),
-            color = SurfaceWhite,
-            shadowElevation = 10.dp
+            contentAlignment = Alignment.Center
         ) {
-            Column(
-                modifier = Modifier.padding(24.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
+            Surface(
+                modifier = Modifier
+                    .widthIn(max = 340.dp)
+                    .fillMaxWidth(),
+                shape = RoundedCornerShape(16.dp),
+                color = SurfaceWhite,
+                border = BorderStroke(1.dp, CardBorder),
+                shadowElevation = 12.dp
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(64.dp)
-                        .clip(CircleShape)
-                        .background(EmeraldPrimarySoft),
-                    contentAlignment = Alignment.Center
+                Column(
+                    modifier = Modifier.padding(24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Icon(
-                        imageVector = Icons.Rounded.WavingHand,
-                        contentDescription = null,
-                        modifier = Modifier.size(32.dp),
-                        tint = EmeraldPrimary
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(14.dp))
-
-                Text(
-                    text = if (isAutoLogin) "Welcome Back!" else "Account Verified!",
-                    style = MaterialTheme.typography.headlineMedium,
-                    textAlign = TextAlign.Center
-                )
-
-                Spacer(modifier = Modifier.height(6.dp))
-
-                Text(
-                    text = if (isAutoLogin) {
-                        "Signed in automatically with your linked Google account on this device."
-                    } else {
-                        "Your device is now securely linked to this Google account."
-                    },
-                    style = MaterialTheme.typography.bodyMedium.copy(color = TextMuted),
-                    textAlign = TextAlign.Center
-                )
-
-                Spacer(modifier = Modifier.height(18.dp))
-
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(16.dp),
-                    color = SurfaceSubtle,
-                    border = BorderStroke(1.dp, CardBorder)
-                ) {
-                    Row(
-                        modifier = Modifier.padding(14.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                    Surface(
+                        modifier = Modifier.size(56.dp),
+                        shape = CircleShape,
+                        color = EmeraldPrimarySoft,
+                        border = BorderStroke(1.dp, CardBorder)
                     ) {
-                        AvatarInitials(name = user.name, sizeDp = 44)
-                        Spacer(modifier = Modifier.width(12.dp))
-                        Column(modifier = Modifier.weight(1f)) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(
-                                    text = user.name,
-                                    style = MaterialTheme.typography.titleMedium,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                    modifier = Modifier.weight(1f, fill = false)
-                                )
-                                Spacer(modifier = Modifier.width(4.dp))
-                                Icon(
-                                    imageVector = Icons.Rounded.Verified,
-                                    contentDescription = null,
-                                    tint = EmeraldPrimary,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                            }
-                            Text(
-                                text = user.email,
-                                style = MaterialTheme.typography.bodySmall,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = Icons.Rounded.WavingHand,
+                                contentDescription = null,
+                                modifier = Modifier.size(28.dp),
+                                tint = EmeraldPrimary
                             )
                         }
-                        Spacer(modifier = Modifier.width(8.dp))
-                        RewardBadge(amount = user.availableBalance)
                     }
-                }
 
-                Spacer(modifier = Modifier.height(20.dp))
+                    Spacer(modifier = Modifier.height(16.dp))
 
-                Button(
-                    onClick = onContinue,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(50.dp),
-                    shape = RoundedCornerShape(14.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary)
-                ) {
                     Text(
-                        text = "Start Working",
-                        style = MaterialTheme.typography.labelLarge.copy(color = SurfaceWhite),
-                        maxLines = 1
+                        text = if (isAutoLogin) "Welcome Back!" else "Account Verified!",
+                        style = MaterialTheme.typography.headlineMedium,
+                        textAlign = TextAlign.Center
                     )
+
+                    Spacer(modifier = Modifier.height(4.dp))
+
+                    Text(
+                        text = if (isAutoLogin) {
+                            "Auto-signed in on your verified device"
+                        } else {
+                            "Signed in and verified on this device"
+                        },
+                        style = MaterialTheme.typography.bodySmall.copy(color = TextMuted),
+                        textAlign = TextAlign.Center
+                    )
+
+                    Spacer(modifier = Modifier.height(18.dp))
+
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(12.dp),
+                        color = SurfaceSubtle,
+                        border = BorderStroke(1.dp, CardBorder)
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(12.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            UserAvatar(
+                                name = user.name,
+                                photoUrl = user.photoUrl,
+                                sizeDp = 40
+                            )
+                            Spacer(modifier = Modifier.width(10.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Text(
+                                        text = user.name,
+                                        style = MaterialTheme.typography.titleSmall,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier.weight(1f, fill = false)
+                                    )
+                                    Spacer(modifier = Modifier.width(4.dp))
+                                    Icon(
+                                        imageVector = Icons.Rounded.Verified,
+                                        contentDescription = null,
+                                        tint = BrandIndigoDeep,
+                                        modifier = Modifier.size(14.dp)
+                                    )
+                                }
+                                Text(
+                                    text = user.email,
+                                    style = MaterialTheme.typography.labelSmall.copy(
+                                        color = TextMuted,
+                                        fontWeight = FontWeight.Normal
+                                    ),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                            Spacer(modifier = Modifier.width(8.dp))
+                            RewardBadge(amount = user.availableBalance)
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(18.dp))
+
+                    Button(
+                        onClick = onContinue,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(48.dp),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary)
+                    ) {
+                        Text(
+                            text = "Start Working",
+                            style = MaterialTheme.typography.labelLarge.copy(color = SurfaceWhite),
+                            maxLines = 1
+                        )
+                    }
                 }
             }
         }
@@ -455,10 +508,12 @@ fun DeviceMismatchDialog(
     ) {
         Surface(
             modifier = Modifier
+                .widthIn(max = 360.dp)
                 .fillMaxWidth()
                 .padding(horizontal = 24.dp),
-            shape = RoundedCornerShape(24.dp),
-            color = SurfaceWhite
+            shape = RoundedCornerShape(20.dp),
+            color = SurfaceWhite,
+            border = BorderStroke(1.dp, CardBorder)
         ) {
             Column(
                 modifier = Modifier.padding(24.dp),
@@ -494,7 +549,7 @@ fun DeviceMismatchDialog(
                 InfoPill(
                     text = "Blocked: $attemptedEmail",
                     containerColor = ErrorSoft,
-                    contentColor = ErrorRed,
+                    contentColor = ErrorDark,
                     borderColor = ErrorBorder
                 )
                 Spacer(modifier = Modifier.height(20.dp))
@@ -503,7 +558,7 @@ fun DeviceMismatchDialog(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(48.dp),
-                    shape = RoundedCornerShape(14.dp),
+                    shape = RoundedCornerShape(12.dp),
                     colors = ButtonDefaults.buttonColors(containerColor = TextPrimary)
                 ) {
                     Text(text = "Choose Linked Account", color = SurfaceWhite, maxLines = 1)
@@ -513,10 +568,6 @@ fun DeviceMismatchDialog(
     }
 }
 
-/**
- * Clean Google-style account chooser dialog used in preview mode (before google-services.json is added).
- * Constrained to max 380dp width so it stays crisp on phones, tablets, and landscape emulators.
- */
 @Composable
 fun DemoGoogleAccountPickerDialog(
     accounts: List<GoogleAccountCandidate>,
@@ -538,7 +589,7 @@ fun DemoGoogleAccountPickerDialog(
                 modifier = Modifier
                     .widthIn(max = 380.dp)
                     .fillMaxWidth(),
-                shape = RoundedCornerShape(24.dp),
+                shape = RoundedCornerShape(20.dp),
                 color = SurfaceWhite,
                 shadowElevation = 12.dp,
                 border = BorderStroke(1.dp, CardBorder)
@@ -553,7 +604,7 @@ fun DemoGoogleAccountPickerDialog(
                         Spacer(modifier = Modifier.width(10.dp))
                         Text(
                             text = "Sign in with Google",
-                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold)
+                            style = MaterialTheme.typography.titleMedium
                         )
                     }
                     Spacer(modifier = Modifier.height(6.dp))
@@ -587,7 +638,7 @@ fun DemoGoogleAccountPickerDialog(
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     text = account.name,
-                                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                                    style = MaterialTheme.typography.titleSmall,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
@@ -619,7 +670,7 @@ fun DemoGoogleAccountPickerDialog(
                             .fillMaxWidth()
                             .height(44.dp),
                         shape = RoundedCornerShape(12.dp),
-                        border = BorderStroke(1.dp, CardBorder)
+                        border = BorderStroke(1.dp, CardBorderStrong)
                     ) {
                         Text(text = "Cancel", color = TextSecondary, maxLines = 1)
                     }
@@ -641,8 +692,7 @@ fun DeadlinePill(deadlineAt: Long) {
     InfoPill(
         text = formatTimeRemaining(deadlineAt),
         containerColor = AmberSoft,
-        contentColor = AmberWarning,
-        borderColor = AmberBorder,
+        contentColor = AmberDark,
         icon = Icons.Rounded.Schedule
     )
 }

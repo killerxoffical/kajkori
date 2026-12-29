@@ -49,7 +49,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.kajkori.app.data.PaymentMethod
 import com.kajkori.app.data.TxType
 import com.kajkori.app.data.UserProfile
@@ -61,7 +60,7 @@ import com.kajkori.app.ui.theme.AppBackground
 import com.kajkori.app.ui.theme.BrandBlueDark
 import com.kajkori.app.ui.theme.BrandBlueSoft
 import com.kajkori.app.ui.theme.CardBorder
-import com.kajkori.app.ui.theme.DividerColor
+import com.kajkori.app.ui.theme.CardBorderStrong
 import com.kajkori.app.ui.theme.EmeraldPrimary
 import com.kajkori.app.ui.theme.EmeraldPrimarySoft
 import com.kajkori.app.ui.theme.ErrorRed
@@ -71,6 +70,7 @@ import com.kajkori.app.ui.theme.SurfaceWhite
 import com.kajkori.app.ui.theme.TextMuted
 import com.kajkori.app.ui.theme.TextPrimary
 import com.kajkori.app.ui.theme.TextSecondary
+import java.util.Locale
 
 /**
  * Exact match to Stitch screen 11._wallet.
@@ -91,7 +91,7 @@ fun WalletScreen(
             .fillMaxSize()
             .background(AppBackground)
     ) {
-        // Stitch Top Header with BDT (৳) pill
+        // Stitch Header with BDT (৳) pill
         Surface(color = SurfaceWhite) {
             Row(
                 modifier = Modifier
@@ -110,11 +110,8 @@ fun WalletScreen(
                 ) {
                     Text(
                         text = "BDT (৳)",
-                        modifier = Modifier.padding(horizontal = 11.dp, vertical = 5.dp),
-                        style = MaterialTheme.typography.labelSmall.copy(
-                            color = BrandBlueDark,
-                            fontWeight = FontWeight.Bold
-                        )
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                        style = MaterialTheme.typography.labelSmall.copy(color = BrandBlueDark)
                     )
                 }
             }
@@ -124,33 +121,35 @@ fun WalletScreen(
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            // Stitch Crisp Light Balance Card (#F5F7F9)
+            // Stitch Balance Card (#F5F7F9)
             item {
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(20.dp),
+                    shape = RoundedCornerShape(16.dp),
                     color = SurfaceSubtle,
                     border = BorderStroke(1.dp, CardBorder)
                 ) {
-                    Column(modifier = Modifier.padding(18.dp)) {
-                        Text(
-                            text = "Available Balance",
-                            style = MaterialTheme.typography.labelMedium.copy(color = TextMuted)
-                        )
-                        Spacer(modifier = Modifier.height(2.dp))
-                        Text(
-                            text = String.format("৳%.2f", user.availableBalance),
-                            style = MaterialTheme.typography.headlineLarge.copy(
-                                fontSize = 32.sp,
-                                color = TextPrimary,
-                                fontWeight = FontWeight.Bold
-                            ),
-                            maxLines = 1
-                        )
-
-                        Spacer(modifier = Modifier.height(14.dp))
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(14.dp)
+                    ) {
+                        Column {
+                            Text(
+                                text = "Available Balance",
+                                style = MaterialTheme.typography.labelMedium.copy(color = TextMuted)
+                            )
+                            Spacer(modifier = Modifier.height(2.dp))
+                            Text(
+                                text = String.format(Locale.US, "৳%.2f", user.availableBalance),
+                                style = MaterialTheme.typography.displayLarge.copy(
+                                    color = TextPrimary,
+                                    fontFeatureSettings = "tnum"
+                                ),
+                                maxLines = 1
+                            )
+                        }
 
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -158,7 +157,7 @@ fun WalletScreen(
                         ) {
                             Surface(
                                 modifier = Modifier.weight(1f),
-                                shape = RoundedCornerShape(14.dp),
+                                shape = RoundedCornerShape(12.dp),
                                 color = SurfaceWhite,
                                 border = BorderStroke(1.dp, CardBorder)
                             ) {
@@ -170,10 +169,10 @@ fun WalletScreen(
                                     )
                                     Spacer(modifier = Modifier.height(2.dp))
                                     Text(
-                                        text = String.format("৳%.2f", user.pendingBalance),
+                                        text = String.format(Locale.US, "৳%.2f", user.pendingBalance),
                                         style = MaterialTheme.typography.titleMedium.copy(
                                             color = AmberDark,
-                                            fontWeight = FontWeight.Bold
+                                            fontFeatureSettings = "tnum"
                                         ),
                                         maxLines = 1
                                     )
@@ -181,7 +180,7 @@ fun WalletScreen(
                             }
                             Surface(
                                 modifier = Modifier.weight(1f),
-                                shape = RoundedCornerShape(14.dp),
+                                shape = RoundedCornerShape(12.dp),
                                 color = SurfaceWhite,
                                 border = BorderStroke(1.dp, CardBorder)
                             ) {
@@ -193,18 +192,16 @@ fun WalletScreen(
                                     )
                                     Spacer(modifier = Modifier.height(2.dp))
                                     Text(
-                                        text = String.format("৳%.2f", user.escrowBalance),
+                                        text = String.format(Locale.US, "৳%.2f", user.escrowBalance),
                                         style = MaterialTheme.typography.titleMedium.copy(
                                             color = BrandBlueDark,
-                                            fontWeight = FontWeight.Bold
+                                            fontFeatureSettings = "tnum"
                                         ),
                                         maxLines = 1
                                     )
                                 }
                             }
                         }
-
-                        Spacer(modifier = Modifier.height(14.dp))
 
                         Row(
                             modifier = Modifier.fillMaxWidth(),
@@ -214,9 +211,9 @@ fun WalletScreen(
                                 onClick = { showDepositDialog = true },
                                 modifier = Modifier
                                     .weight(1f)
-                                    .height(46.dp),
+                                    .height(44.dp),
                                 shape = RoundedCornerShape(12.dp),
-                                border = BorderStroke(1.dp, CardBorder),
+                                border = BorderStroke(1.dp, CardBorderStrong),
                                 colors = ButtonDefaults.outlinedButtonColors(containerColor = SurfaceWhite)
                             ) {
                                 Icon(
@@ -228,8 +225,7 @@ fun WalletScreen(
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
                                     text = "Deposit",
-                                    color = TextPrimary,
-                                    fontWeight = FontWeight.SemiBold,
+                                    style = MaterialTheme.typography.labelLarge.copy(color = TextPrimary),
                                     maxLines = 1
                                 )
                             }
@@ -237,7 +233,7 @@ fun WalletScreen(
                                 onClick = { showWithdrawDialog = true },
                                 modifier = Modifier
                                     .weight(1f)
-                                    .height(46.dp),
+                                    .height(44.dp),
                                 shape = RoundedCornerShape(12.dp),
                                 colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary)
                             ) {
@@ -250,8 +246,7 @@ fun WalletScreen(
                                 Spacer(modifier = Modifier.width(6.dp))
                                 Text(
                                     text = "Withdraw",
-                                    color = SurfaceWhite,
-                                    fontWeight = FontWeight.SemiBold,
+                                    style = MaterialTheme.typography.labelLarge.copy(color = SurfaceWhite),
                                     maxLines = 1
                                 )
                             }
@@ -264,11 +259,14 @@ fun WalletScreen(
             item {
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(18.dp),
+                    shape = RoundedCornerShape(16.dp),
                     color = SurfaceWhite,
                     border = BorderStroke(1.dp, CardBorder)
                 ) {
-                    Column(modifier = Modifier.padding(16.dp)) {
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
@@ -276,20 +274,16 @@ fun WalletScreen(
                         ) {
                             Text(
                                 text = "Quick Withdraw via Mobile Banking",
-                                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                                style = MaterialTheme.typography.titleSmall,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                                 modifier = Modifier.weight(1f)
                             )
                             Text(
                                 text = "Instant",
-                                style = MaterialTheme.typography.labelSmall.copy(
-                                    color = EmeraldPrimary,
-                                    fontWeight = FontWeight.Bold
-                                )
+                                style = MaterialTheme.typography.labelSmall.copy(color = EmeraldPrimary)
                             )
                         }
-                        Spacer(modifier = Modifier.height(12.dp))
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -304,17 +298,16 @@ fun WalletScreen(
                                     modifier = Modifier.weight(1f),
                                     shape = RoundedCornerShape(50),
                                     color = if (selected) EmeraldPrimary else SurfaceSubtle,
-                                    border = BorderStroke(1.dp, if (selected) EmeraldPrimary else CardBorder)
+                                    border = if (selected) null else BorderStroke(1.dp, CardBorder)
                                 ) {
                                     Box(
-                                        modifier = Modifier.padding(vertical = 10.dp),
+                                        modifier = Modifier.padding(vertical = 9.dp),
                                         contentAlignment = Alignment.Center
                                     ) {
                                         Text(
                                             text = pm.label,
                                             style = MaterialTheme.typography.labelMedium.copy(
-                                                color = if (selected) SurfaceWhite else TextPrimary,
-                                                fontWeight = FontWeight.SemiBold
+                                                color = if (selected) SurfaceWhite else TextSecondary
                                             ),
                                             maxLines = 1
                                         )
@@ -329,8 +322,7 @@ fun WalletScreen(
             item {
                 Text(
                     text = "Recent Transactions",
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.padding(top = 2.dp)
+                    style = MaterialTheme.typography.titleMedium
                 )
             }
 
@@ -343,11 +335,10 @@ fun WalletScreen(
                     )
                 }
             } else {
-                // Grouped white ledger card with subtle hairline dividers (exact Stitch style!)
                 item {
                     Surface(
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(18.dp),
+                        shape = RoundedCornerShape(16.dp),
                         color = SurfaceWhite,
                         border = BorderStroke(1.dp, CardBorder)
                     ) {
@@ -361,12 +352,12 @@ fun WalletScreen(
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .padding(horizontal = 14.dp, vertical = 13.dp),
+                                        .padding(14.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Box(
                                         modifier = Modifier
-                                            .size(38.dp)
+                                            .size(36.dp)
                                             .clip(CircleShape)
                                             .background(if (isCredit) EmeraldPrimarySoft else ErrorSoft),
                                         contentAlignment = Alignment.Center
@@ -382,13 +373,16 @@ fun WalletScreen(
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
                                             text = tx.title,
-                                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                                            style = MaterialTheme.typography.titleSmall,
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis
                                         )
                                         Text(
                                             text = tx.note,
-                                            style = MaterialTheme.typography.bodySmall,
+                                            style = MaterialTheme.typography.labelSmall.copy(
+                                                color = TextMuted,
+                                                fontWeight = FontWeight.Normal
+                                            ),
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis
                                         )
@@ -399,7 +393,7 @@ fun WalletScreen(
                                             text = "${if (isCredit) "+" else "-"}${tx.amount.formatTaka()}",
                                             style = MaterialTheme.typography.titleSmall.copy(
                                                 color = if (isCredit) EmeraldPrimary else ErrorRed,
-                                                fontWeight = FontWeight.Bold
+                                                fontFeatureSettings = "tnum"
                                             ),
                                             maxLines = 1
                                         )
@@ -413,14 +407,14 @@ fun WalletScreen(
                                     }
                                 }
                                 if (idx < transactions.lastIndex) {
-                                    HorizontalDivider(color = DividerColor)
+                                    HorizontalDivider(color = CardBorder)
                                 }
                             }
                         }
                     }
                 }
             }
-            item { Spacer(modifier = Modifier.height(8.dp)) }
+            item { Spacer(modifier = Modifier.height(6.dp)) }
         }
     }
 

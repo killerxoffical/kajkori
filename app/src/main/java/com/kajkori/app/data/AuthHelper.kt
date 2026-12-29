@@ -9,6 +9,7 @@ import androidx.credentials.GetCredentialRequest
 import androidx.credentials.exceptions.GetCredentialCancellationException
 import androidx.credentials.exceptions.NoCredentialException
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
+import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.kajkori.app.BuildConfig
 
@@ -25,46 +26,58 @@ object AuthHelper {
 
     /**
      * Launches Android Credential Manager to pick a Google account from the device.
-     * When [onlyAuthorized] is true, it attempts silent auto-login for previously authorized
-     * accounts (including after clearing app data if the Google account remains on the phone).
+     * When [onlyAuthorized] is true, attempts silent auto-login.
+     * When [onlyAuthorized] is false and One Tap returns NoCredentialException,
+     * automatically falls back to [GetSignInWithGoogleOption] (explicit Google Sign-In sheet).
      */
     suspend fun requestGoogleAccount(
         context: Context,
         onlyAuthorized: Boolean
     ): Result<GoogleIdTokenCredential> {
+        val credentialManager = CredentialManager.create(context)
+
+        suspend fun runOption(option: androidx.credentials.CredentialOption): GoogleIdTokenCredential {
+            val request = GetCredentialRequest.Builder()
+                .addCredentialOption(option)
+                .build()
+            val response = credentialManager.getCredential(
+                request = request,
+                context = context
+            )
+            val credential = response.credential
+            if (credential is CustomCredential &&
+                credential.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
+            ) {
+                return GoogleIdTokenCredential.createFrom(credential.data)
+            }
+            throw IllegalStateException("Unexpected credential type received.")
+        }
+
         return runCatching {
-            val credentialManager = CredentialManager.create(context)
             val googleIdOption = GetGoogleIdOption.Builder()
                 .setFilterByAuthorizedAccounts(onlyAuthorized)
                 .setAutoSelectEnabled(onlyAuthorized)
                 .setServerClientId(BuildConfig.GOOGLE_WEB_CLIENT_ID)
                 .build()
-
-            val request = GetCredentialRequest.Builder()
-                .addCredentialOption(googleIdOption)
-                .build()
-
-            val response = credentialManager.getCredential(
-                request = request,
-                context = context
-            )
-
-            val credential = response.credential
-            if (credential is CustomCredential &&
-                credential.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
-            ) {
-                GoogleIdTokenCredential.createFrom(credential.data)
-            } else {
-                throw IllegalStateException("Unexpected credential type received.")
+            try {
+                runOption(googleIdOption)
+            } catch (e: NoCredentialException) {
+                if (onlyAuthorized) throw e
+                // Fallback to explicit Google Sign-In button sheet (works even when One Tap has no cached credential)
+                val signInWithGoogleOption = GetSignInWithGoogleOption.Builder(BuildConfig.GOOGLE_WEB_CLIENT_ID)
+                    .build()
+                runOption(signInWithGoogleOption)
             }
         }.recoverCatching { throwable ->
-            if (throwable is GetCredentialCancellationException) {
-                throw IllegalStateException("Google Sign-In was cancelled.")
+            when (throwable) {
+                is GetCredentialCancellationException ->
+                    throw IllegalStateException("Google Sign-In was cancelled.")
+                is NoCredentialException ->
+                    throw IllegalStateException(
+                        "No Google account available on this device. Please sign into Google on your phone (or verify SHA-1 in Firebase)."
+                    )
+                else -> throw throwable
             }
-            if (throwable is NoCredentialException) {
-                throw IllegalStateException("No matching Google account found on this device.")
-            }
-            throw throwable
         }
     }
 }

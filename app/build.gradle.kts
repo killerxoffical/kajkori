@@ -98,6 +98,9 @@ dependencies {
     implementation("androidx.credentials:credentials-play-services-auth:1.3.0")
     implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
 
+    // Image Loading (Avatars & Proof Screenshots)
+    implementation("io.coil-kt:coil-compose:2.7.0")
+
     // Image Upload (Cloudinary Free API)
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
 

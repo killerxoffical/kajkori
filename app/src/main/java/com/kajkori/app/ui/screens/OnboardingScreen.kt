@@ -1,5 +1,6 @@
 package com.kajkori.app.ui.screens
 
+import androidx.annotation.DrawableRes
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.BorderStroke
@@ -8,13 +9,16 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.pager.HorizontalPager
@@ -23,14 +27,11 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
-import androidx.compose.material.icons.rounded.AccountBalanceWallet
 import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.Shield
-import androidx.compose.material.icons.rounded.WorkOutline
+import androidx.compose.material.icons.rounded.Verified
+import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -42,101 +43,112 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.kajkori.app.R
+import com.kajkori.app.ui.theme.BrandBlueDark
 import com.kajkori.app.ui.theme.BrandBlueSoft
 import com.kajkori.app.ui.theme.BrandIndigoDeep
 import com.kajkori.app.ui.theme.CardBorder
-import com.kajkori.app.ui.theme.EmeraldBorder
+import com.kajkori.app.ui.theme.CardBorderStrong
 import com.kajkori.app.ui.theme.EmeraldPrimary
+import com.kajkori.app.ui.theme.EmeraldPrimaryBright
 import com.kajkori.app.ui.theme.EmeraldPrimaryDark
 import com.kajkori.app.ui.theme.EmeraldPrimarySoft
 import com.kajkori.app.ui.theme.SurfaceSubtle
 import com.kajkori.app.ui.theme.SurfaceWhite
 import com.kajkori.app.ui.theme.TextMuted
-import com.kajkori.app.ui.theme.TextPrimary
 import com.kajkori.app.ui.theme.TextSecondary
 import kotlinx.coroutines.launch
 
-private data class SlideData(
-    val icon: ImageVector,
+private data class OnboardingSlide(
+    @DrawableRes val illustrationRes: Int,
     val title: String,
     val subtitle: String,
-    val previewTitle: String,
-    val previewMeta: String,
-    val previewPill: String,
+    val cardTitle: String,
+    val cardSubtitle: String,
+    val cardPill: String,
+    val isFirstJobSlide: Boolean = false,
     val useBlueAccent: Boolean = false
 )
 
-private val slides = listOf(
-    SlideData(
-        icon = Icons.Rounded.WorkOutline,
+private val onboardingSlides = listOf(
+    OnboardingSlide(
+        illustrationRes = R.drawable.illus_onboarding_jobs,
         title = "Pick Simple Jobs\n& Start Earning",
-        subtitle = "Discover verified surveys, testing, data entry, and translation tasks with clear rewards.",
-        previewTitle = "Student Study Survey",
-        previewMeta = "64 / 100 slots · Screenshot proof",
-        previewPill = "৳25"
+        subtitle = "Browse verified micro-tasks from Bangladeshi businesses and complete them in minutes.",
+        cardTitle = "Test Bangla Voice Keyboard",
+        cardSubtitle = "Nusrat Jahan",
+        cardPill = "৳25",
+        isFirstJobSlide = true
     ),
-    SlideData(
-        icon = Icons.Rounded.AccountBalanceWallet,
+    OnboardingSlide(
+        illustrationRes = R.drawable.illus_onboarding_payout,
         title = "Escrow Protected\nFast Payouts",
-        subtitle = "Submit proof easily. Approved work credits your wallet instantly — rejections always explain why.",
-        previewTitle = "Proof Approved",
-        previewMeta = "Added directly to your wallet",
-        previewPill = "+৳40",
-        useBlueAccent = true
+        subtitle = "Every job reward is locked in escrow upfront and sent directly to your Taka wallet on approval.",
+        cardTitle = "Proof Approved",
+        cardSubtitle = "bKash · Nagad · Rocket",
+        cardPill = "+৳40"
     ),
-    SlideData(
-        icon = Icons.Rounded.Shield,
+    OnboardingSlide(
+        illustrationRes = R.drawable.illus_onboarding_device,
         title = "One Device,\nOne Real Account",
-        subtitle = "Google-only sign-in keeps the community fair and protects your balance automatically.",
-        previewTitle = "Account Protected",
-        previewMeta = "Auto-login linked to this device",
-        previewPill = "Verified"
+        subtitle = "Sign in with Google on your personal phone to keep tasks fair and payouts secure.",
+        cardTitle = "Google Verified Device",
+        cardSubtitle = "No bots, fair slots for real people",
+        cardPill = "1:1 Lock",
+        useBlueAccent = true
     )
 )
 
+/**
+ * Exact match to Stitch screen 2._onboarding_carousel.
+ */
 @Composable
 fun OnboardingScreen(onFinish: () -> Unit) {
-    val pagerState = rememberPagerState(pageCount = { slides.size })
+    val pagerState = rememberPagerState(pageCount = { onboardingSlides.size })
     val scope = rememberCoroutineScope()
-    val isLast = pagerState.currentPage == slides.lastIndex
+    val isLast = pagerState.currentPage == onboardingSlides.lastIndex
 
-    // Pure white minimalist onboarding matching the user's reference design
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(SurfaceWhite),
+            .background(SurfaceWhite)
+            .statusBarsPadding()
+            .navigationBarsPadding(),
         contentAlignment = Alignment.Center
     ) {
         Column(
             modifier = Modifier
-                .widthIn(max = 440.dp)
+                .widthIn(max = 420.dp)
                 .fillMaxSize()
-                .padding(horizontal = 24.dp, vertical = 22.dp)
+                .padding(horizontal = 20.dp, vertical = 20.dp)
         ) {
-            // Top brand row
+            // Top Bar: "1 of 3" + "Skip"
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Image(
-                    painter = painterResource(id = R.drawable.kajkori_logo),
-                    contentDescription = "Kaj Kori",
-                    contentScale = ContentScale.Fit,
-                    modifier = Modifier.size(46.dp)
+                Text(
+                    text = "${pagerState.currentPage + 1} of ${onboardingSlides.size}",
+                    style = MaterialTheme.typography.labelMedium.copy(
+                        color = TextMuted,
+                        fontFeatureSettings = "tnum"
+                    )
                 )
-                if (!isLast) {
-                    TextButton(onClick = onFinish) {
-                        Text(text = "Skip", color = TextMuted, fontWeight = FontWeight.Medium)
-                    }
+                TextButton(
+                    onClick = onFinish,
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                ) {
+                    Text(
+                        text = "Skip",
+                        style = MaterialTheme.typography.labelMedium.copy(color = TextSecondary)
+                    )
                 }
             }
 
@@ -144,132 +156,165 @@ fun OnboardingScreen(onFinish: () -> Unit) {
                 state = pagerState,
                 modifier = Modifier.weight(1f)
             ) { idx ->
-                val slide = slides[idx]
-                val accent = if (slide.useBlueAccent) BrandIndigoDeep else EmeraldPrimary
-                val soft = if (slide.useBlueAccent) BrandBlueSoft else EmeraldPrimarySoft
-                val border = if (slide.useBlueAccent) CardBorder else EmeraldBorder
-
+                val slide = onboardingSlides[idx]
                 Column(
                     modifier = Modifier.fillMaxSize(),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.Center
                 ) {
-                    // Clean elevated preview card
+                    Image(
+                        painter = painterResource(id = slide.illustrationRes),
+                        contentDescription = slide.title,
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(190.dp)
+                    )
+
+                    Spacer(modifier = Modifier.height(20.dp))
+
+                    // Clean Stitch Preview Card
                     Surface(
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(24.dp),
+                        shape = RoundedCornerShape(16.dp),
                         color = SurfaceSubtle,
                         border = BorderStroke(1.dp, CardBorder)
                     ) {
-                        Column(
-                            modifier = Modifier.padding(24.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally
+                        Row(
+                            modifier = Modifier.padding(14.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            Box(
-                                modifier = Modifier
-                                    .size(78.dp)
-                                    .clip(CircleShape)
-                                    .background(soft),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(
-                                    imageVector = slide.icon,
-                                    contentDescription = null,
-                                    tint = accent,
-                                    modifier = Modifier.size(38.dp)
-                                )
-                            }
-                            Spacer(modifier = Modifier.height(20.dp))
-                            Surface(
-                                modifier = Modifier.fillMaxWidth(),
-                                shape = RoundedCornerShape(16.dp),
-                                color = SurfaceWhite,
-                                border = BorderStroke(1.dp, border),
-                                shadowElevation = 1.dp
-                            ) {
-                                Row(
-                                    modifier = Modifier.padding(14.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.CheckCircle,
-                                        contentDescription = null,
-                                        tint = accent,
-                                        modifier = Modifier.size(20.dp)
+                            if (slide.isFirstJobSlide) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = slide.cardTitle,
+                                        style = MaterialTheme.typography.titleSmall,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
                                     )
-                                    Spacer(modifier = Modifier.width(10.dp))
-                                    Column(modifier = Modifier.weight(1f)) {
+                                    Spacer(modifier = Modifier.height(2.dp))
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
                                         Text(
-                                            text = slide.previewTitle,
-                                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
-                                            maxLines = 1
-                                        )
-                                        Text(
-                                            text = slide.previewMeta,
+                                            text = slide.cardSubtitle,
                                             style = MaterialTheme.typography.bodySmall,
                                             maxLines = 1
                                         )
-                                    }
-                                    Spacer(modifier = Modifier.width(8.dp))
-                                    Surface(
-                                        shape = RoundedCornerShape(8.dp),
-                                        color = soft
-                                    ) {
+                                        Spacer(modifier = Modifier.width(4.dp))
+                                        Icon(
+                                            imageVector = Icons.Rounded.Verified,
+                                            contentDescription = null,
+                                            tint = BrandIndigoDeep,
+                                            modifier = Modifier.size(14.dp)
+                                        )
                                         Text(
-                                            text = slide.previewPill,
-                                            modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp),
-                                            style = MaterialTheme.typography.labelSmall.copy(
-                                                color = if (slide.useBlueAccent) BrandIndigoDeep else EmeraldPrimaryDark,
-                                                fontWeight = FontWeight.Bold
-                                            ),
+                                            text = " · ~3m",
+                                            style = MaterialTheme.typography.labelSmall.copy(color = TextMuted),
                                             maxLines = 1
                                         )
                                     }
                                 }
+                            } else {
+                                Row(
+                                    modifier = Modifier.weight(1f),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(36.dp)
+                                            .clip(CircleShape)
+                                            .background(
+                                                if (slide.useBlueAccent) BrandBlueSoft else EmeraldPrimarySoft
+                                            ),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(
+                                            imageVector = if (slide.useBlueAccent) {
+                                                Icons.Rounded.VerifiedUser
+                                            } else {
+                                                Icons.Rounded.CheckCircle
+                                            },
+                                            contentDescription = null,
+                                            tint = if (slide.useBlueAccent) BrandIndigoDeep else EmeraldPrimary,
+                                            modifier = Modifier.size(20.dp)
+                                        )
+                                    }
+                                    Spacer(modifier = Modifier.width(10.dp))
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = slide.cardTitle,
+                                            style = MaterialTheme.typography.titleSmall,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                        Text(
+                                            text = slide.cardSubtitle,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                    }
+                                }
+                            }
+
+                            Spacer(modifier = Modifier.width(10.dp))
+
+                            Surface(
+                                shape = RoundedCornerShape(50),
+                                color = if (slide.useBlueAccent) BrandBlueSoft else EmeraldPrimarySoft
+                            ) {
+                                Text(
+                                    text = slide.cardPill,
+                                    modifier = Modifier.padding(horizontal = 11.dp, vertical = 5.dp),
+                                    style = MaterialTheme.typography.labelMedium.copy(
+                                        color = if (slide.useBlueAccent) BrandBlueDark else EmeraldPrimaryDark,
+                                        fontWeight = FontWeight.SemiBold,
+                                        fontFeatureSettings = "tnum"
+                                    ),
+                                    maxLines = 1
+                                )
                             }
                         }
                     }
 
-                    Spacer(modifier = Modifier.height(28.dp))
+                    Spacer(modifier = Modifier.height(24.dp))
 
                     Text(
                         text = slide.title,
-                        style = MaterialTheme.typography.headlineMedium.copy(
-                            color = TextPrimary,
-                            fontSize = 25.sp,
-                            lineHeight = 32.sp
-                        ),
+                        style = MaterialTheme.typography.headlineLarge,
                         textAlign = TextAlign.Center
                     )
-                    Spacer(modifier = Modifier.height(10.dp))
+
+                    Spacer(modifier = Modifier.height(8.dp))
+
                     Text(
                         text = slide.subtitle,
-                        style = MaterialTheme.typography.bodyMedium.copy(
-                            color = TextSecondary,
-                            fontSize = 14.sp,
-                            lineHeight = 21.sp
-                        ),
-                        textAlign = TextAlign.Center
+                        style = MaterialTheme.typography.bodyMedium.copy(color = TextSecondary),
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.padding(horizontal = 12.dp)
                     )
                 }
             }
 
-            // Bottom row: dots on left + circular green arrow (or Let's Get Started on last slide)
+            // Bottom Pagination Dots + Circular Next / Get Started CTA
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(vertical = 12.dp),
+                    .padding(vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(7.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    repeat(slides.size) { i ->
+                    repeat(onboardingSlides.size) { i ->
                         val active = i == pagerState.currentPage
                         val w by animateDpAsState(if (active) 24.dp else 8.dp, label = "dot_w")
-                        val c by animateColorAsState(if (active) EmeraldPrimary else CardBorder, label = "dot_c")
+                        val c by animateColorAsState(
+                            if (active) EmeraldPrimaryBright else CardBorderStrong,
+                            label = "dot_c"
+                        )
                         Box(
                             modifier = Modifier
                                 .height(8.dp)
@@ -283,8 +328,9 @@ fun OnboardingScreen(onFinish: () -> Unit) {
                 if (isLast) {
                     Button(
                         onClick = onFinish,
-                        shape = RoundedCornerShape(14.dp),
+                        shape = RoundedCornerShape(50),
                         colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary),
+                        contentPadding = PaddingValues(horizontal = 24.dp),
                         modifier = Modifier.height(48.dp)
                     ) {
                         Text(
@@ -294,19 +340,19 @@ fun OnboardingScreen(onFinish: () -> Unit) {
                         )
                     }
                 } else {
-                    FloatingActionButton(
+                    Button(
                         onClick = {
                             scope.launch { pagerState.animateScrollToPage(pagerState.currentPage + 1) }
                         },
                         shape = CircleShape,
-                        containerColor = EmeraldPrimary,
-                        contentColor = SurfaceWhite,
-                        elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 2.dp),
-                        modifier = Modifier.size(52.dp)
+                        colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary),
+                        contentPadding = PaddingValues(0.dp),
+                        modifier = Modifier.size(48.dp)
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
-                            contentDescription = "Next"
+                            contentDescription = "Next",
+                            tint = SurfaceWhite
                         )
                     }
                 }
