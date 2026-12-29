@@ -60,6 +60,10 @@
 
     <main class="max-w-7xl w-full mx-auto p-4 space-y-6 flex-1">
       <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-gray-900 text-white text-sm shadow-lg"></div>
+      <div id="perm-banner" class="hidden bg-amber-50 border border-amber-200 rounded-2xl p-4 text-sm text-amber-900 space-y-1">
+        <p class="font-bold">Firestore Permission Needed</p>
+        <p id="perm-detail" class="text-xs"></p>
+      </div>
 
       <!-- OVERVIEW -->
       <section id="tab-overview" class="tab-panel space-y-4">
@@ -235,6 +239,7 @@
     };
 
     async function loadAll() {
+      $("perm-banner").classList.add("hidden");
       try {
         const [uSnap, tSnap, jSnap, cSnap] = await Promise.all([
           getDocs(query(collection(db, "users"), limit(200))),
@@ -253,6 +258,11 @@
         }
       } catch (e) {
         toast("Error loading Firestore: " + e.message);
+        const uid = auth.currentUser ? auth.currentUser.uid : null;
+        $("perm-detail").innerHTML = uid
+          ? `Anonymous auth UID: <code class="bg-amber-100 px-1.5 py-0.5 rounded">${uid}</code>. Create a document <code>admins/${uid}</code> in Firestore Console (with field <code>active: true</code>) and click <strong>Refresh All</strong>.`
+          : `1) Enable <strong>Anonymous</strong> sign-in in Firebase Console → Authentication → Sign-in method (and publish <code>firestore.rules</code>), then reload.`;
+        $("perm-banner").classList.remove("hidden");
       }
     }
 
