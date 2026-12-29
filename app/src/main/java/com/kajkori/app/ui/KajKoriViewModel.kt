@@ -99,6 +99,7 @@ class KajKoriViewModel : ViewModel() {
 
     private val configRepository = AppConfigRepository()
     private var jobsCursor: Any? = null
+    private var searchDebounceJob: kotlinx.coroutines.Job? = null
     private var deviceId: String = "unknown_device"
     private var appContext: Context? = null
 
@@ -369,7 +370,11 @@ class KajKoriViewModel : ViewModel() {
 
     fun onSearchChange(query: String) {
         _uiState.update { it.copy(searchQuery = query) }
-        fetchJobs(reset = true)
+        searchDebounceJob?.cancel()
+        searchDebounceJob = viewModelScope.launch {
+            delay(350L)
+            fetchJobs(reset = true)
+        }
     }
 
     fun refreshJobsWithCooldown() {
@@ -407,7 +412,7 @@ class KajKoriViewModel : ViewModel() {
             val result = repository.fetchOpenJobs(
                 category = _uiState.value.selectedCategory,
                 searchQuery = _uiState.value.searchQuery,
-                pageSize = 15,
+                pageSize = 10,
                 cursor = jobsCursor
             )
 

@@ -306,6 +306,32 @@ fun KajKoriApp(vm: KajKoriViewModel = viewModel()) {
             NavHost(
                 navController = navController,
                 startDestination = BottomTab.HOME.route,
+                enterTransition = {
+                    androidx.compose.animation.fadeIn(
+                        animationSpec = androidx.compose.animation.core.tween(180)
+                    ) + androidx.compose.animation.slideInHorizontally(
+                        animationSpec = androidx.compose.animation.core.tween(200),
+                        initialOffsetX = { it / 12 }
+                    )
+                },
+                exitTransition = {
+                    androidx.compose.animation.fadeOut(
+                        animationSpec = androidx.compose.animation.core.tween(140)
+                    )
+                },
+                popEnterTransition = {
+                    androidx.compose.animation.fadeIn(
+                        animationSpec = androidx.compose.animation.core.tween(180)
+                    )
+                },
+                popExitTransition = {
+                    androidx.compose.animation.fadeOut(
+                        animationSpec = androidx.compose.animation.core.tween(160)
+                    ) + androidx.compose.animation.slideOutHorizontally(
+                        animationSpec = androidx.compose.animation.core.tween(180),
+                        targetOffsetX = { it / 12 }
+                    )
+                },
                 modifier = Modifier
                     .fillMaxSize()
                     .background(AppBackground)

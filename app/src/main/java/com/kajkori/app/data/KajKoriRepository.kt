@@ -15,16 +15,16 @@ interface KajKoriRepository {
     suspend fun fetchOpenJobs(
         category: JobCategory = JobCategory.ALL,
         searchQuery: String = "",
-        pageSize: Int = 15,
+        pageSize: Int = 10,
         cursor: Any? = null
     ): Result<JobsPage>
 
     suspend fun getJobById(jobId: String): Result<JobItem>
-    suspend fun getMyTakenSubmissions(uid: String, pageSize: Int = 15): Result<List<Submission>>
-    suspend fun getMyPostedJobs(uid: String, pageSize: Int = 15): Result<List<JobItem>>
+    suspend fun getMyTakenSubmissions(uid: String, pageSize: Int = 10): Result<List<Submission>>
+    suspend fun getMyPostedJobs(uid: String, pageSize: Int = 10): Result<List<JobItem>>
     suspend fun getPendingProofCounts(posterId: String): Result<Map<String, Int>>
     suspend fun getSubmissionsForJob(jobId: String): Result<List<Submission>>
-    suspend fun getTransactions(uid: String, pageSize: Int = 20): Result<List<WalletTransaction>>
+    suspend fun getTransactions(uid: String, pageSize: Int = 10): Result<List<WalletTransaction>>
 
     suspend fun takeJob(jobId: String, user: UserProfile): Result<Submission>
     suspend fun submitProof(

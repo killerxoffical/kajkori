@@ -146,13 +146,8 @@ fun ReviewProofsScreen(
         }
     ) { padding ->
         if (isLoading) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding),
-                contentAlignment = Alignment.Center
-            ) {
-                CircularProgressIndicator(color = EmeraldPrimary)
+            Box(modifier = Modifier.fillMaxSize().padding(padding)) {
+                com.kajkori.app.ui.components.StitchReviewSkeleton()
             }
         } else {
             LazyColumn(

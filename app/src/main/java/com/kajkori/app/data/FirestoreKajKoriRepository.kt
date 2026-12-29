@@ -197,7 +197,7 @@ class FirestoreKajKoriRepository(
         runCatching {
             submissionsCol
                 .whereEqualTo("jobId", jobId)
-                .limit(30)
+                .limit(10)
                 .get()
                 .await()
                 .documents

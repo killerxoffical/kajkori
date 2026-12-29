@@ -186,12 +186,7 @@ fun HomeFeedScreen(
         HorizontalDivider(color = CardBorder)
 
         if (isLoading && jobs.isEmpty()) {
-            Box(
-                modifier = Modifier.fillMaxSize(),
-                contentAlignment = Alignment.Center
-            ) {
-                CircularProgressIndicator(color = EmeraldPrimary)
-            }
+            com.kajkori.app.ui.components.StitchFeedSkeleton()
         } else {
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
@@ -369,7 +364,7 @@ fun HomeFeedScreen(
                         )
                     }
                 } else {
-                    items(jobs, key = { it.jobId }) { job ->
+                    items(jobs, key = { it.jobId }, contentType = { "job" }) { job ->
                         StitchJobFeedCard(job = job, onClick = { onJobClick(job) })
                     }
 
