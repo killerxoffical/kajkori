@@ -100,6 +100,7 @@ class KajKoriViewModel : ViewModel() {
     private val configRepository = AppConfigRepository()
     private var jobsCursor: Any? = null
     private var deviceId: String = "unknown_device"
+    private var appContext: Context? = null
 
     val isUsingFirebase: Boolean
         get() = repository.isUsingFirebase
@@ -111,6 +112,7 @@ class KajKoriViewModel : ViewModel() {
     val uiState: StateFlow<KajKoriUiState> = _uiState.asStateFlow()
 
     fun initialize(context: Context) {
+        appContext = context.applicationContext
         deviceId = AuthHelper.getDeviceId(context)
         checkRemoteConfig()
         viewModelScope.launch {
@@ -336,6 +338,17 @@ class KajKoriViewModel : ViewModel() {
             val posted = repository.getMyPostedJobs(user.uid).getOrDefault(emptyList())
             val pendingMap = repository.getPendingProofCounts(user.uid).getOrDefault(emptyMap())
             val txs = repository.getTransactions(user.uid).getOrDefault(emptyList())
+            appContext?.let { ctx ->
+                taken.filter { it.submissionStatus == com.kajkori.app.data.SubmissionStatus.APPROVED }
+                    .forEach { sub ->
+                        com.kajkori.app.data.NotificationHelper.showJobApprovedNotification(
+                            context = ctx,
+                            submissionId = sub.submissionId,
+                            jobTitle = sub.jobTitle,
+                            rewardAmount = sub.rewardAmount
+                        )
+                    }
+            }
             _uiState.update {
                 it.copy(
                     currentUser = profile,

@@ -113,6 +113,22 @@ fun KajKoriApp(vm: KajKoriViewModel = viewModel()) {
         vm.initialize(context)
     }
 
+    val notifPermissionLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
+        contract = androidx.activity.result.contract.ActivityResultContracts.RequestPermission()
+    ) { }
+
+    LaunchedEffect(state.currentUser?.uid) {
+        if (state.currentUser != null && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+            val granted = androidx.core.content.ContextCompat.checkSelfPermission(
+                context,
+                android.Manifest.permission.POST_NOTIFICATIONS
+            ) == android.content.pm.PackageManager.PERMISSION_GRANTED
+            if (!granted) {
+                notifPermissionLauncher.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+            }
+        }
+    }
+
     LaunchedEffect(state.snackbarMessage) {
         state.snackbarMessage?.let { msg ->
             snackbarHostState.showSnackbar(msg)
@@ -290,6 +306,7 @@ fun KajKoriApp(vm: KajKoriViewModel = viewModel()) {
                     HomeFeedScreen(
                         user = user,
                         jobs = state.jobs,
+                        remoteConfig = state.remoteConfig,
                         selectedCategory = state.selectedCategory,
                         searchQuery = state.searchQuery,
                         isLoading = state.isLoadingJobs,
@@ -343,6 +360,7 @@ fun KajKoriApp(vm: KajKoriViewModel = viewModel()) {
                 composable("deposit") {
                     DepositScreen(
                         user = user,
+                        remoteConfig = state.remoteConfig,
                         onBack = { navController.popBackStack() },
                         onSubmitDeposit = { method, number, amount, trxId ->
                             vm.requestDeposit(method, number, amount, trxId)

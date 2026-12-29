@@ -1,7 +1,6 @@
 package com.kajkori.app.ui.screens
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,6 +21,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.AccountBalanceWallet
+import androidx.compose.material.icons.rounded.Block
 import androidx.compose.material.icons.rounded.PhoneAndroid
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -46,12 +46,15 @@ import androidx.compose.ui.unit.dp
 import com.kajkori.app.data.PaymentMethod
 import com.kajkori.app.data.UserProfile
 import com.kajkori.app.data.formatTaka
+import com.kajkori.app.ui.components.PaymentBrandBadge
 import com.kajkori.app.ui.theme.AppBackground
 import com.kajkori.app.ui.theme.CardBorder
 import com.kajkori.app.ui.theme.EmeraldPrimary
 import com.kajkori.app.ui.theme.EmeraldPrimaryDark
 import com.kajkori.app.ui.theme.EmeraldPrimarySoft
+import com.kajkori.app.ui.theme.ErrorDark
 import com.kajkori.app.ui.theme.ErrorRed
+import com.kajkori.app.ui.theme.ErrorSoft
 import com.kajkori.app.ui.theme.SurfaceSubtle
 import com.kajkori.app.ui.theme.SurfaceWhite
 import com.kajkori.app.ui.theme.TextHint
@@ -60,7 +63,7 @@ import com.kajkori.app.ui.theme.TextPrimary
 import com.kajkori.app.ui.theme.TextSecondary
 
 /**
- * Dedicated Stitch-styled Withdraw Funds screen.
+ * Dedicated Stitch-styled Withdraw Funds screen with 10% fee + Send Money charge breakdown.
  */
 @Composable
 fun WithdrawScreen(
@@ -75,6 +78,10 @@ fun WithdrawScreen(
     var error by remember { mutableStateOf<String?>(null) }
 
     val amount = amountText.toDoubleOrNull() ?: 0.0
+    val feeAmount = amount * 0.10
+    val netReceive = (amount - feeAmount).coerceAtLeast(0.0)
+    val isAllowed = user.withdrawEnabled
+
     val fieldColors = OutlinedTextFieldDefaults.colors(
         focusedBorderColor = EmeraldPrimary,
         unfocusedBorderColor = CardBorder,
@@ -144,6 +151,7 @@ fun WithdrawScreen(
                         Button(
                             onClick = {
                                 when {
+                                    !isAllowed -> error = "Withdrawals are disabled for your account."
                                     amount < 50.0 -> error = "Minimum withdrawal is ৳50."
                                     amount > user.availableBalance -> error = "Amount exceeds your available balance."
                                     receiverNumber.length < 11 -> error = "Enter a valid 11-digit ${method.label} number."
@@ -153,12 +161,19 @@ fun WithdrawScreen(
                                     }
                                 }
                             },
+                            enabled = isAllowed,
                             modifier = Modifier.fillMaxWidth().height(50.dp),
                             shape = RoundedCornerShape(12.dp),
                             colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary)
                         ) {
                             Text(
-                                text = if (amount >= 50.0) "Confirm Withdraw ${amount.formatTaka()}" else "Confirm Withdraw",
+                                text = if (!isAllowed) {
+                                    "Withdrawals Disabled"
+                                } else if (amount >= 50.0) {
+                                    "Confirm Withdraw ${amount.formatTaka()}"
+                                } else {
+                                    "Confirm Withdraw"
+                                },
                                 style = MaterialTheme.typography.labelLarge.copy(
                                     color = SurfaceWhite,
                                     fontFeatureSettings = "tnum"
@@ -178,7 +193,27 @@ fun WithdrawScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            // Mint Withdrawable Card
+            if (!isAllowed) {
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(16.dp),
+                    color = ErrorSoft,
+                    border = BorderStroke(1.dp, ErrorRed.copy(alpha = 0.3f))
+                ) {
+                    Row(
+                        modifier = Modifier.padding(14.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(Icons.Rounded.Block, contentDescription = null, tint = ErrorDark, modifier = Modifier.size(20.dp))
+                        Spacer(modifier = Modifier.width(10.dp))
+                        Text(
+                            text = "Withdrawals are currently turned off for your account by Admin.",
+                            style = MaterialTheme.typography.bodySmall.copy(color = ErrorDark, fontWeight = FontWeight.Medium)
+                        )
+                    }
+                }
+            }
+
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),
@@ -200,13 +235,13 @@ fun WithdrawScreen(
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
-                        text = "Minimum ৳50 · Zero cashout fee · Fast payout",
+                        text = "Minimum ৳50 · 10% fee + Send Money charge applies",
                         style = MaterialTheme.typography.bodySmall.copy(color = EmeraldPrimaryDark)
                     )
                 }
             }
 
-            // Payout Method Selector
+            // Payout Method Selector with bKash / Nagad / Rocket icons
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),
@@ -231,15 +266,19 @@ fun WithdrawScreen(
                                 color = if (selected) EmeraldPrimary else SurfaceSubtle,
                                 border = if (selected) null else BorderStroke(1.dp, CardBorder)
                             ) {
-                                Box(
-                                    modifier = Modifier.padding(vertical = 10.dp),
-                                    contentAlignment = Alignment.Center
+                                Row(
+                                    modifier = Modifier.padding(vertical = 8.dp, horizontal = 6.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.Center
                                 ) {
+                                    PaymentBrandBadge(method = pm, sizeDp = 20)
+                                    Spacer(modifier = Modifier.width(6.dp))
                                     Text(
                                         text = pm.label,
                                         style = MaterialTheme.typography.labelMedium.copy(
                                             color = if (selected) SurfaceWhite else TextSecondary
-                                        )
+                                        ),
+                                        maxLines = 1
                                     )
                                 }
                             }
@@ -248,7 +287,6 @@ fun WithdrawScreen(
                 }
             }
 
-            // Amount & Receiver Number
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),
@@ -322,7 +360,7 @@ fun WithdrawScreen(
                 }
             }
 
-            // Summary Card
+            // 10% Fee + Send Money Charge Breakdown Card
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),
@@ -334,20 +372,34 @@ fun WithdrawScreen(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text("Fee", style = MaterialTheme.typography.bodySmall.copy(color = TextMuted))
-                        Text("৳0 (Free)", style = MaterialTheme.typography.labelMedium.copy(color = EmeraldPrimary))
+                        Text("Withdraw Fee (10%)", style = MaterialTheme.typography.bodySmall.copy(color = TextMuted))
+                        Text(
+                            text = "-${feeAmount.formatTaka()}",
+                            style = MaterialTheme.typography.labelMedium.copy(
+                                color = ErrorRed,
+                                fontFeatureSettings = "tnum"
+                            )
+                        )
+                    }
+                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text("Send Money Charge", style = MaterialTheme.typography.bodySmall.copy(color = TextMuted))
+                        Text("Deducted on payout", style = MaterialTheme.typography.labelSmall.copy(color = TextMuted))
                     }
                     HorizontalDivider(color = CardBorder)
                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text("You receive", style = MaterialTheme.typography.titleSmall)
+                        Text("Estimated You Receive", style = MaterialTheme.typography.titleSmall)
                         Text(
-                            text = amount.formatTaka(),
+                            text = netReceive.formatTaka(),
                             style = MaterialTheme.typography.titleMedium.copy(
                                 color = EmeraldPrimaryDark,
                                 fontFeatureSettings = "tnum"
                             )
                         )
                     }
+                    Text(
+                        text = "10% ফি ও Send Money চার্জ বাদে বাকি টাকা আপনার ${method.label} নম্বরে পাঠানো হবে।",
+                        style = MaterialTheme.typography.labelSmall.copy(color = TextSecondary)
+                    )
                 }
             }
 

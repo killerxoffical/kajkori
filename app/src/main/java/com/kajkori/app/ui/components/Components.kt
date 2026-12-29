@@ -696,3 +696,30 @@ fun DeadlinePill(deadlineAt: Long) {
         icon = Icons.Rounded.Schedule
     )
 }
+
+@Composable
+fun PaymentBrandBadge(
+    method: com.kajkori.app.data.PaymentMethod,
+    sizeDp: Int = 22
+) {
+    val (bg, text) = when (method) {
+        com.kajkori.app.data.PaymentMethod.BKASH -> Color(0xFFE2136E) to "b"
+        com.kajkori.app.data.PaymentMethod.NAGAD -> Color(0xFFF6921E) to "ন"
+        com.kajkori.app.data.PaymentMethod.ROCKET -> Color(0xFF8C3494) to "R"
+    }
+    Box(
+        modifier = Modifier
+            .size(sizeDp.dp)
+            .clip(CircleShape)
+            .background(bg),
+        contentAlignment = Alignment.Center
+    ) {
+        Text(
+            text = text,
+            color = SurfaceWhite,
+            fontWeight = FontWeight.Bold,
+            fontSize = (sizeDp * 0.52f).sp,
+            maxLines = 1
+        )
+    }
+}

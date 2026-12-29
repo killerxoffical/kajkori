@@ -299,16 +299,23 @@ fun WalletScreen(
                                     border = if (selected) null else BorderStroke(1.dp, CardBorder)
                                 ) {
                                     Box(
-                                        modifier = Modifier.padding(vertical = 9.dp),
+                                        modifier = Modifier.padding(vertical = 8.dp, horizontal = 6.dp),
                                         contentAlignment = Alignment.Center
                                     ) {
-                                        Text(
-                                            text = pm.label,
-                                            style = MaterialTheme.typography.labelMedium.copy(
-                                                color = if (selected) SurfaceWhite else TextSecondary
-                                            ),
-                                            maxLines = 1
-                                        )
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.Center
+                                        ) {
+                                            com.kajkori.app.ui.components.PaymentBrandBadge(method = pm, sizeDp = 18)
+                                            Spacer(modifier = Modifier.width(5.dp))
+                                            Text(
+                                                text = pm.label,
+                                                style = MaterialTheme.typography.labelMedium.copy(
+                                                    color = if (selected) SurfaceWhite else TextSecondary
+                                                ),
+                                                maxLines = 1
+                                            )
+                                        }
                                     }
                                 }
                             }

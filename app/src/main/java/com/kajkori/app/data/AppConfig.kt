@@ -19,7 +19,15 @@ data class AppRemoteConfig(
     val latestVersionName: String = BuildConfig.VERSION_NAME,
     val forceUpdate: Boolean = false,
     val apkDownloadUrl: String = BuildConfig.R2_APK_DOWNLOAD_URL,
-    val releaseNotes: String = "• Improved job feed speed & UI polish\n• Added Update & Maintenance screens\n• Ready for direct Cloudflare R2 APK downloads"
+    val releaseNotes: String = "• Improved job feed speed & UI polish\n• Added Update & Maintenance screens\n• Ready for direct Cloudflare R2 APK downloads",
+    val depositBkashNumber: String = "01700000000",
+    val depositNagadNumber: String = "01800000000",
+    val depositRocketNumber: String = "01900000000",
+    val promoBannerEnabled: Boolean = false,
+    val promoBannerTitle: String = "",
+    val promoBannerSubtitle: String = "",
+    val promoBannerImageUrl: String = "",
+    val promoBannerActionUrl: String = ""
 ) {
     val isUpdateAvailable: Boolean
         get() = latestVersionCode > BuildConfig.VERSION_CODE
@@ -74,7 +82,15 @@ class AppConfigRepository {
                 latestVersionName = json.optString("latestVersionName", BuildConfig.VERSION_NAME),
                 forceUpdate = json.optBoolean("forceUpdate", false),
                 apkDownloadUrl = json.optString("apkDownloadUrl", BuildConfig.R2_APK_DOWNLOAD_URL),
-                releaseNotes = json.optString("releaseNotes", "")
+                releaseNotes = json.optString("releaseNotes", ""),
+                depositBkashNumber = json.optString("depositBkashNumber", "01700000000"),
+                depositNagadNumber = json.optString("depositNagadNumber", "01800000000"),
+                depositRocketNumber = json.optString("depositRocketNumber", "01900000000"),
+                promoBannerEnabled = json.optBoolean("promoBannerEnabled", false),
+                promoBannerTitle = json.optString("promoBannerTitle", ""),
+                promoBannerSubtitle = json.optString("promoBannerSubtitle", ""),
+                promoBannerImageUrl = json.optString("promoBannerImageUrl", ""),
+                promoBannerActionUrl = json.optString("promoBannerActionUrl", "")
             )
         }
     }
@@ -96,7 +112,15 @@ class AppConfigRepository {
             latestVersionName = snap.getString("latestVersionName") ?: BuildConfig.VERSION_NAME,
             forceUpdate = snap.getBoolean("forceUpdate") ?: false,
             apkDownloadUrl = snap.getString("apkDownloadUrl") ?: BuildConfig.R2_APK_DOWNLOAD_URL,
-            releaseNotes = snap.getString("releaseNotes") ?: ""
+            releaseNotes = snap.getString("releaseNotes") ?: "",
+            depositBkashNumber = snap.getString("depositBkashNumber") ?: "01700000000",
+            depositNagadNumber = snap.getString("depositNagadNumber") ?: "01800000000",
+            depositRocketNumber = snap.getString("depositRocketNumber") ?: "01900000000",
+            promoBannerEnabled = snap.getBoolean("promoBannerEnabled") ?: false,
+            promoBannerTitle = snap.getString("promoBannerTitle") ?: "",
+            promoBannerSubtitle = snap.getString("promoBannerSubtitle") ?: "",
+            promoBannerImageUrl = snap.getString("promoBannerImageUrl") ?: "",
+            promoBannerActionUrl = snap.getString("promoBannerActionUrl") ?: ""
         )
     }
 }

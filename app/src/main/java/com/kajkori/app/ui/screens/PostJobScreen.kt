@@ -428,8 +428,8 @@ fun PostJobScreen(
                             validationError = "Job title must be at least 6 characters."
                         instructions.trim().length < 15 ->
                             validationError = "Please write clearer instructions (min 15 characters)."
-                        reward < 5.0 ->
-                            validationError = "Minimum reward per worker is ৳5."
+                        reward < 0.5 ->
+                            validationError = "Minimum reward per worker is ৳0.5."
                         slots < 1 ->
                             validationError = "At least 1 worker slot is required."
                         !hasEnoughBalance ->

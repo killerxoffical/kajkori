@@ -49,7 +49,7 @@ service cloud.firestore {
       allow create: if isSignedIn()
         && request.resource.data.posterId == request.auth.uid
         && request.resource.data.maxSlots >= 1
-        && request.resource.data.rewardAmount >= 5;
+        && request.resource.data.rewardAmount >= 0.5;
       allow update: if isSignedIn(); // Atomic slot increment & completion status updates
       allow delete: if false;
     }

@@ -73,6 +73,7 @@ import com.kajkori.app.ui.theme.TextSecondary
 fun HomeFeedScreen(
     user: UserProfile,
     jobs: List<JobItem>,
+    remoteConfig: com.kajkori.app.data.AppRemoteConfig,
     selectedCategory: JobCategory,
     searchQuery: String,
     isLoading: Boolean,
@@ -86,6 +87,7 @@ fun HomeFeedScreen(
     onJobClick: (JobItem) -> Unit,
     onWalletClick: () -> Unit
 ) {
+    val context = androidx.compose.ui.platform.LocalContext.current
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -256,6 +258,61 @@ fun HomeFeedScreen(
                                     maxLines = 1,
                                     softWrap = false
                                 )
+                            }
+                        }
+                    }
+                }
+
+                // Admin Promotional Banner (if enabled)
+                if (remoteConfig.promoBannerEnabled &&
+                    (remoteConfig.promoBannerImageUrl.isNotBlank() || remoteConfig.promoBannerTitle.isNotBlank())
+                ) {
+                    item {
+                        Surface(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(16.dp))
+                                .clickable(enabled = remoteConfig.promoBannerActionUrl.isNotBlank()) {
+                                    runCatching {
+                                        val i = android.content.Intent(
+                                            android.content.Intent.ACTION_VIEW,
+                                            android.net.Uri.parse(remoteConfig.promoBannerActionUrl)
+                                        )
+                                        context.startActivity(i)
+                                    }
+                                },
+                            shape = RoundedCornerShape(16.dp),
+                            color = EmeraldPrimarySoft,
+                            border = BorderStroke(1.dp, CardBorder)
+                        ) {
+                            Column {
+                                if (remoteConfig.promoBannerImageUrl.isNotBlank()) {
+                                    coil.compose.AsyncImage(
+                                        model = remoteConfig.promoBannerImageUrl,
+                                        contentDescription = remoteConfig.promoBannerTitle.ifBlank { "Promotional Banner" },
+                                        contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .height(118.dp)
+                                    )
+                                }
+                                if (remoteConfig.promoBannerTitle.isNotBlank() || remoteConfig.promoBannerSubtitle.isNotBlank()) {
+                                    Column(modifier = Modifier.padding(14.dp)) {
+                                        if (remoteConfig.promoBannerTitle.isNotBlank()) {
+                                            Text(
+                                                text = remoteConfig.promoBannerTitle,
+                                                style = MaterialTheme.typography.titleSmall.copy(color = EmeraldPrimaryDark)
+                                            )
+                                        }
+                                        if (remoteConfig.promoBannerSubtitle.isNotBlank()) {
+                                            Spacer(modifier = Modifier.height(2.dp))
+                                            Text(
+                                                text = remoteConfig.promoBannerSubtitle,
+                                                style = MaterialTheme.typography.bodySmall.copy(color = TextSecondary)
+                                            )
+                                        }
+                                    }
+                                }
                             }
                         }
                     }
