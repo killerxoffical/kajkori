@@ -2,17 +2,25 @@ package com.kajkori.app.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// Brand Emerald Palette (Clean Fintech Light Theme)
-val EmeraldPrimary = Color(0xFF059669)
-val EmeraldPrimaryDark = Color(0xFF047857)
-val EmeraldPrimarySoft = Color(0xFFECFDF5)
-val EmeraldBorder = Color(0xFFA7F3D0)
+// Executive Light Fintech Palette (Stripe / Wise / Linear inspired)
+// Primary actions & navigation use crisp Royal Cobalt + Deep Obsidian (no generic dark green!)
+val EmeraldPrimary = Color(0xFF2563EB)      // Primary brand accent (Royal Cobalt)
+val EmeraldPrimaryDark = Color(0xFF1D4ED8)  // Pressed / active brand ink
+val EmeraldPrimarySoft = Color(0xFFEFF6FF)  // Soft blue tint
+val EmeraldBorder = Color(0xFFBFDBFE)       // Subtle blue hairline border
 
-// Neutral Light Surfaces
-val AppBackground = Color(0xFFF8FAFC)
+// Dedicated Money / Positive Earning tokens
+val MoneyGreen = Color(0xFF059669)
+val MoneyGreenSoft = Color(0xFFECFDF5)
+val MoneyGreenBorder = Color(0xFFA7F3D0)
+
+// Neutral Obsidian & Alabaster Surfaces
+val BrandObsidian = Color(0xFF0F172A)
+val BrandIndigoDeep = Color(0xFF1E3A8A)
+val AppBackground = Color(0xFFF6F7F9)
 val SurfaceWhite = Color(0xFFFFFFFF)
 val SurfaceSubtle = Color(0xFFF1F5F9)
-val CardBorder = Color(0xFFE2E8F0)
+val CardBorder = Color(0xFFE5E7EB)
 val DividerColor = Color(0xFFEEF2F6)
 
 // Typography Ink

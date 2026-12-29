@@ -19,10 +19,13 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import android.content.Context
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -45,9 +48,11 @@ import com.kajkori.app.ui.screens.JobDetailScreen
 import com.kajkori.app.ui.screens.LoginScreen
 import com.kajkori.app.ui.screens.MaintenanceScreen
 import com.kajkori.app.ui.screens.MyJobsScreen
+import com.kajkori.app.ui.screens.OnboardingScreen
 import com.kajkori.app.ui.screens.PostJobScreen
 import com.kajkori.app.ui.screens.ProfileScreen
 import com.kajkori.app.ui.screens.ReviewProofsScreen
+import com.kajkori.app.ui.screens.SplashScreen
 import com.kajkori.app.ui.screens.SubmitProofScreen
 import com.kajkori.app.ui.screens.UpdateScreen
 import com.kajkori.app.ui.screens.WalletScreen
@@ -73,6 +78,12 @@ fun KajKoriApp(vm: KajKoriViewModel = viewModel()) {
     val snackbarHostState = remember { SnackbarHostState() }
     val navController = rememberNavController()
 
+    val prefs = remember { context.getSharedPreferences("kajkori_prefs", Context.MODE_PRIVATE) }
+    var showSplash by remember { mutableStateOf(true) }
+    var showOnboarding by remember {
+        mutableStateOf(!prefs.getBoolean("onboarding_done", false))
+    }
+
     LaunchedEffect(Unit) {
         vm.initialize(context)
     }
@@ -82,6 +93,11 @@ fun KajKoriApp(vm: KajKoriViewModel = viewModel()) {
             snackbarHostState.showSnackbar(msg)
             vm.clearSnackbar()
         }
+    }
+
+    if (showSplash) {
+        SplashScreen(onFinished = { showSplash = false })
+        return
     }
 
     // Remote Maintenance & Update Gates (also reachable via Profile preview buttons)
@@ -114,6 +130,16 @@ fun KajKoriApp(vm: KajKoriViewModel = viewModel()) {
     }
 
     val user = state.currentUser
+
+    if (showOnboarding && user == null) {
+        OnboardingScreen(
+            onFinish = {
+                prefs.edit().putBoolean("onboarding_done", true).apply()
+                showOnboarding = false
+            }
+        )
+        return
+    }
 
     if (user == null) {
         Scaffold(

@@ -1,6 +1,7 @@
 package com.kajkori.app.ui.components
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -16,6 +17,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -29,6 +31,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -42,6 +45,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.painterResource
+import com.kajkori.app.R
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -104,15 +109,15 @@ fun RewardBadge(
 ) {
     Surface(
         modifier = modifier,
-        shape = RoundedCornerShape(12.dp),
-        color = EmeraldPrimarySoft,
-        border = BorderStroke(1.dp, EmeraldBorder)
+        shape = RoundedCornerShape(10.dp),
+        color = com.kajkori.app.ui.theme.MoneyGreenSoft,
+        border = BorderStroke(1.dp, com.kajkori.app.ui.theme.MoneyGreenBorder)
     ) {
         Text(
             text = amount.formatTaka(),
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
             style = MaterialTheme.typography.titleSmall.copy(
-                color = EmeraldPrimaryDark,
+                color = com.kajkori.app.ui.theme.MoneyGreen,
                 fontWeight = FontWeight.Bold
             ),
             maxLines = 1,
@@ -509,7 +514,8 @@ fun DeviceMismatchDialog(
 }
 
 /**
- * Clean Google Account chooser dialog used in demo mode (before google-services.json is added).
+ * Clean Google-style account chooser dialog used in preview mode (before google-services.json is added).
+ * Constrained to max 380dp width so it stays crisp on phones, tablets, and landscape emulators.
  */
 @Composable
 fun DemoGoogleAccountPickerDialog(
@@ -522,59 +528,66 @@ fun DemoGoogleAccountPickerDialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
-        Surface(
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 20.dp),
-            shape = RoundedCornerShape(24.dp),
-            color = SurfaceWhite
+            contentAlignment = Alignment.Center
         ) {
-            Column(modifier = Modifier.padding(20.dp)) {
-                Text(
-                    text = "Choose a Google account",
-                    style = MaterialTheme.typography.titleLarge
-                )
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = if (boundEmail == null) {
-                        "Your first selection will bind to this device."
-                    } else {
-                        "Linked device account: $boundEmail"
-                    },
-                    style = MaterialTheme.typography.bodySmall
-                )
-                Spacer(modifier = Modifier.height(14.dp))
-
-                accounts.forEach { account ->
-                    val isBound = boundEmail == null || boundEmail == account.email
-                    Surface(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 4.dp)
-                            .clip(RoundedCornerShape(14.dp))
-                            .clickable { onSelect(account) },
-                        shape = RoundedCornerShape(14.dp),
-                        color = if (boundEmail == account.email) EmeraldPrimarySoft else SurfaceSubtle,
-                        border = BorderStroke(
-                            1.dp,
-                            if (boundEmail == account.email) EmeraldBorder else CardBorder
+            Surface(
+                modifier = Modifier
+                    .widthIn(max = 380.dp)
+                    .fillMaxWidth(),
+                shape = RoundedCornerShape(24.dp),
+                color = SurfaceWhite,
+                shadowElevation = 12.dp,
+                border = BorderStroke(1.dp, CardBorder)
+            ) {
+                Column(modifier = Modifier.padding(22.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Image(
+                            painter = painterResource(id = R.drawable.ic_google_g),
+                            contentDescription = "Google",
+                            modifier = Modifier.size(22.dp)
                         )
-                    ) {
+                        Spacer(modifier = Modifier.width(10.dp))
+                        Text(
+                            text = "Sign in with Google",
+                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold)
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(
+                        text = if (boundEmail == null) {
+                            "Choose an account to continue to Kaj Kori. Your first selection links to this device."
+                        } else {
+                            "Linked device account: $boundEmail"
+                        },
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    Spacer(modifier = Modifier.height(14.dp))
+                    HorizontalDivider(color = CardBorder)
+
+                    accounts.forEachIndexed { idx, account ->
+                        val isSelected = boundEmail == account.email
                         Row(
-                            modifier = Modifier.padding(12.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { onSelect(account) }
+                                .padding(vertical = 12.dp, horizontal = 4.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Icon(
-                                imageVector = Icons.Rounded.AccountCircle,
-                                contentDescription = null,
-                                tint = if (isBound) EmeraldPrimary else TextMuted,
-                                modifier = Modifier.size(34.dp)
+                            AvatarInitials(
+                                name = account.name,
+                                sizeDp = 38,
+                                containerColor = if (isSelected) EmeraldPrimarySoft else SurfaceSubtle,
+                                contentColor = if (isSelected) EmeraldPrimaryDark else TextPrimary
                             )
                             Spacer(modifier = Modifier.width(12.dp))
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     text = account.name,
-                                    style = MaterialTheme.typography.titleSmall,
+                                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
@@ -585,7 +598,7 @@ fun DemoGoogleAccountPickerDialog(
                                     overflow = TextOverflow.Ellipsis
                                 )
                             }
-                            if (boundEmail == account.email) {
+                            if (isSelected) {
                                 Icon(
                                     imageVector = Icons.Rounded.CheckCircle,
                                     contentDescription = null,
@@ -594,17 +607,22 @@ fun DemoGoogleAccountPickerDialog(
                                 )
                             }
                         }
+                        if (idx < accounts.lastIndex) {
+                            HorizontalDivider(color = CardBorder.copy(alpha = 0.6f))
+                        }
                     }
-                }
 
-                Spacer(modifier = Modifier.height(12.dp))
-                OutlinedButton(
-                    onClick = onDismiss,
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp),
-                    border = BorderStroke(1.dp, CardBorder)
-                ) {
-                    Text(text = "Cancel", color = TextSecondary)
+                    Spacer(modifier = Modifier.height(14.dp))
+                    OutlinedButton(
+                        onClick = onDismiss,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(44.dp),
+                        shape = RoundedCornerShape(12.dp),
+                        border = BorderStroke(1.dp, CardBorder)
+                    ) {
+                        Text(text = "Cancel", color = TextSecondary, maxLines = 1)
+                    }
                 }
             }
         }

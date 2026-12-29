@@ -41,11 +41,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp app/build/outputs/apk/debug/app-debug.apk KajKori-v1.1.0-debug.apk
-          gh release delete v1.1.0-debug --yes || true
-          gh release create v1.1.0-debug KajKori-v1.1.0-debug.apk \
-            --title "Kaj Kori v1.1.0 (Debug APK)" \
-            --notes "Added animated Maintenance Screen, Update Screen (force & optional), Cloudflare R2 version.json & direct APK download support, and in-app preview buttons inside Profile."
+          cp app/build/outputs/apk/debug/app-debug.apk KajKori-v1.2.0-debug.apk
+          gh release delete v1.2.0-debug --yes || true
+          gh release create v1.2.0-debug KajKori-v1.2.0-debug.apk \
+            --title "Kaj Kori v1.2.0 (Debug APK)" \
+            --notes "Major UI redesign: Executive light fintech theme (Obsidian + Royal Cobalt + MoneyGreen), custom K-monogram adaptive launcher icon & notification icon, animated Splash Screen, 3-slide first-install Onboarding, real Google G button, and compact responsive account picker."
 
       - name: Upload APK to Cloudflare R2 (when secrets configured)
         if: ${{ env.R2_BUCKET != '' && env.R2_ENDPOINT != '' && env.R2_ACCESS_KEY_ID != '' && env.R2_SECRET_ACCESS_KEY != '' }}
