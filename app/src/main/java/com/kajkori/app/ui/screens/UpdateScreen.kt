@@ -162,7 +162,11 @@ fun UpdateScreen(
                         modifier = Modifier.size(15.dp)
                     )
                     Text(
-                        text = "v${config.latestVersionName}",
+                        text = if (config.latestVersionCode > BuildConfig.VERSION_CODE) {
+                            "v${config.latestVersionName}"
+                        } else {
+                            "v${config.latestVersionName} (Patch #${config.hotUpdateId})"
+                        },
                         style = MaterialTheme.typography.labelMedium.copy(
                             color = EmeraldPrimary,
                             fontFeatureSettings = "tnum"

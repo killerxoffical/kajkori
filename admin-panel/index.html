@@ -121,9 +121,10 @@
           </div>
           <div><label class="text-xs font-semibold text-gray-600">Maintenance Message</label><textarea id="cfg-m-msg" rows="2" class="w-full mt-1 px-3 py-2 rounded-lg border border-gray-200 text-sm"></textarea></div>
           <hr class="border-gray-200" />
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-            <div><label class="text-xs font-semibold text-gray-600">Latest Version Code</label><input id="cfg-vcode" type="number" class="w-full mt-1 px-3 py-2 rounded-lg border border-gray-200 text-sm" /></div>
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+            <div><label class="text-xs font-semibold text-gray-600">Version Code</label><input id="cfg-vcode" type="number" class="w-full mt-1 px-3 py-2 rounded-lg border border-gray-200 text-sm" /></div>
             <div><label class="text-xs font-semibold text-gray-600">Version Name</label><input id="cfg-vname" class="w-full mt-1 px-3 py-2 rounded-lg border border-gray-200 text-sm" /></div>
+            <div><label class="text-xs font-semibold text-gray-600">Patch / Hot Update ID</label><input id="cfg-hotid" type="number" class="w-full mt-1 px-3 py-2 rounded-lg border border-gray-200 text-sm" /></div>
             <div class="flex items-end pb-2"><label class="flex items-center gap-2 text-sm font-medium"><input id="cfg-force" type="checkbox" class="w-4 h-4 accent-emerald-700" /> Force Update</label></div>
           </div>
           <div><label class="text-xs font-semibold text-gray-600">APK Download URL</label><input id="cfg-apk-url" class="w-full mt-1 px-3 py-2 rounded-lg border border-gray-200 text-sm" /></div>
@@ -456,6 +457,7 @@
       $("cfg-m-msg").value = c.maintenanceMessage || "";
       $("cfg-vcode").value = c.latestVersionCode || 8;
       $("cfg-vname").value = c.latestVersionName || "1.7.0";
+      $("cfg-hotid").value = c.hotUpdateId || 2;
       $("cfg-force").checked = Boolean(c.forceUpdate);
       $("cfg-apk-url").value = c.apkDownloadUrl || "";
       $("cfg-notes").value = c.releaseNotes || "";
@@ -475,8 +477,9 @@
         maintenanceTitle: $("cfg-m-title").value,
         maintenanceEta: $("cfg-m-eta").value,
         maintenanceMessage: $("cfg-m-msg").value,
-        latestVersionCode: Number($("cfg-vcode").value) || 7,
+        latestVersionCode: Number($("cfg-vcode").value) || 8,
         latestVersionName: $("cfg-vname").value,
+        hotUpdateId: Number($("cfg-hotid").value) || 2,
         forceUpdate: $("cfg-force").checked,
         apkDownloadUrl: $("cfg-apk-url").value,
         releaseNotes: $("cfg-notes").value,

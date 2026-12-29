@@ -17,6 +17,7 @@ data class AppRemoteConfig(
     val maintenanceEta: String = "Back in ~30 minutes",
     val latestVersionCode: Int = BuildConfig.VERSION_CODE,
     val latestVersionName: String = BuildConfig.VERSION_NAME,
+    val hotUpdateId: Int = BuildConfig.HOT_UPDATE_ID,
     val forceUpdate: Boolean = false,
     val apkDownloadUrl: String = BuildConfig.R2_APK_DOWNLOAD_URL,
     val releaseNotes: String = "• Improved job feed speed & UI polish\n• Added Update & Maintenance screens\n• Ready for direct Cloudflare R2 APK downloads",
@@ -30,7 +31,7 @@ data class AppRemoteConfig(
     val promoBannerActionUrl: String = ""
 ) {
     val isUpdateAvailable: Boolean
-        get() = latestVersionCode > BuildConfig.VERSION_CODE
+        get() = latestVersionCode > BuildConfig.VERSION_CODE || hotUpdateId > BuildConfig.HOT_UPDATE_ID
 }
 
 class AppConfigRepository {
@@ -80,6 +81,7 @@ class AppConfigRepository {
                 maintenanceEta = json.optString("maintenanceEta", "Back soon"),
                 latestVersionCode = json.optInt("latestVersionCode", BuildConfig.VERSION_CODE),
                 latestVersionName = json.optString("latestVersionName", BuildConfig.VERSION_NAME),
+                hotUpdateId = json.optInt("hotUpdateId", BuildConfig.HOT_UPDATE_ID),
                 forceUpdate = json.optBoolean("forceUpdate", false),
                 apkDownloadUrl = json.optString("apkDownloadUrl", BuildConfig.R2_APK_DOWNLOAD_URL),
                 releaseNotes = json.optString("releaseNotes", ""),
@@ -110,6 +112,7 @@ class AppConfigRepository {
             maintenanceEta = snap.getString("maintenanceEta") ?: "Back soon",
             latestVersionCode = (snap.getLong("latestVersionCode") ?: BuildConfig.VERSION_CODE.toLong()).toInt(),
             latestVersionName = snap.getString("latestVersionName") ?: BuildConfig.VERSION_NAME,
+            hotUpdateId = (snap.getLong("hotUpdateId") ?: BuildConfig.HOT_UPDATE_ID.toLong()).toInt(),
             forceUpdate = snap.getBoolean("forceUpdate") ?: false,
             apkDownloadUrl = snap.getString("apkDownloadUrl") ?: BuildConfig.R2_APK_DOWNLOAD_URL,
             releaseNotes = snap.getString("releaseNotes") ?: "",
