@@ -10,17 +10,32 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == uid;
     }
 
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.email == 'ngmods503@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // Admin roster (own uid or admin can read; admin-only write)
+    match /admins/{uid} {
+      allow read: if isOwner(uid) || isAdmin();
+      allow write: if isAdmin();
+    }
+
     // One Google account per Android device binding
     match /device_bindings/{deviceId} {
+      allow read, write: if isAdmin();
       allow read: if isSignedIn();
       allow create: if isSignedIn()
         && request.resource.data.boundUid == request.auth.uid
         && request.resource.data.boundEmail == request.auth.token.email;
-      allow update, delete: if false; // Immutable once bound
+      allow update, delete: if false; // Immutable once bound for regular users
     }
 
     // User profiles & balances
     match /users/{uid} {
+      allow read, write: if isAdmin();
       allow read: if isSignedIn();
       allow create: if isOwner(uid);
       allow update: if isSignedIn(); // Restrict balance changes further via Admin/Functions on Blaze later
@@ -29,6 +44,7 @@ service cloud.firestore {
 
     // Micro-job listings
     match /jobs/{jobId} {
+      allow read, write: if isAdmin();
       allow read: if isSignedIn();
       allow create: if isSignedIn()
         && request.resource.data.posterId == request.auth.uid
@@ -40,6 +56,7 @@ service cloud.firestore {
 
     // Worker submissions / proofs
     match /submissions/{submissionId} {
+      allow read, write: if isAdmin();
       allow read: if isSignedIn() && (
         resource.data.workerId == request.auth.uid ||
         resource.data.posterId == request.auth.uid
@@ -55,6 +72,7 @@ service cloud.firestore {
 
     // Wallet transaction ledger
     match /transactions/{txId} {
+      allow read, write: if isAdmin();
       allow read: if isSignedIn() && resource.data.userId == request.auth.uid;
       allow create: if isSignedIn();
       allow update, delete: if false;
@@ -63,7 +81,11 @@ service cloud.firestore {
     // Remote app update & maintenance config (public read, admin-only write)
     match /app_config/{docId} {
       allow read: if true;
-      allow write: if false;
+      allow write: if isAdmin();
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
     }
   }
 }

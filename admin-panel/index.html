@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kaj Kori — Admin Panel</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', sans-serif; background: #F5F7F9; color: #111827; }
+    h1, h2, h3, .font-display { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .tabular { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="min-h-screen">
+  <!-- Auth Gate -->
+  <div id="auth-gate" class="min-h-screen flex items-center justify-center p-6">
+    <div class="w-full max-w-md bg-white border border-gray-200 rounded-2xl p-8 text-center shadow-sm">
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-sky-50 border border-sky-100 flex items-center justify-center mb-4">
+        <svg width="30" height="30" viewBox="0 0 56 56" fill="none"><rect x="4" y="4" width="48" height="48" rx="14" fill="#E0F2FE"/><path d="M17 14V42" stroke="#0284C7" stroke-width="5.5" stroke-linecap="round"/><path d="M36 16L21 28L28.5 34.5L41 21" stroke="#16A34A" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M23 30L37 42" stroke="#0284C7" stroke-width="5.5" stroke-linecap="round"/></svg>
+      </div>
+      <h1 class="text-2xl font-bold text-gray-900">Kaj Kori Admin Panel</h1>
+      <p class="text-sm text-gray-500 mt-1 mb-6">Sign in with your admin Google account (e.g. ngmods503@gmail.com) to manage users, wallet requests, jobs, and app updates.</p>
+      <button id="btn-google-login" class="w-full py-3 px-4 rounded-xl bg-white border border-gray-300 hover:bg-gray-50 font-semibold text-gray-800 flex items-center justify-center gap-3 transition">
+        <svg width="20" height="20" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/><path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/></svg>
+        Continue with Google
+      </button>
+      <p id="auth-error" class="text-xs text-red-600 mt-3 hidden"></p>
+    </div>
+  </div>
+
+  <!-- Main Dashboard -->
+  <div id="app" class="hidden min-h-screen flex flex-col">
+    <header class="bg-white border-b border-gray-200 sticky top-0 z-20">
+      <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-sky-50 flex items-center justify-center">
+            <svg width="24" height="24" viewBox="0 0 56 56" fill="none"><rect x="4" y="4" width="48" height="48" rx="14" fill="#E0F2FE"/><path d="M17 14V42" stroke="#0284C7" stroke-width="5.5" stroke-linecap="round"/><path d="M36 16L21 28L28.5 34.5L41 21" stroke="#16A34A" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M23 30L37 42" stroke="#0284C7" stroke-width="5.5" stroke-linecap="round"/></svg>
+          </div>
+          <div>
+            <h1 class="text-lg font-bold leading-tight">Kaj Kori Admin</h1>
+            <p id="admin-email" class="text-xs text-gray-500"></p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btn-refresh" class="px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-semibold hover:bg-emerald-100">Refresh All</button>
+          <button id="btn-logout" class="px-3 py-1.5 rounded-lg bg-red-50 text-red-700 border border-red-200 text-xs font-semibold hover:bg-red-100">Sign Out</button>
+        </div>
+      </div>
+      <!-- Tabs -->
+      <div class="max-w-7xl mx-auto px-4 flex gap-2 overflow-x-auto pb-2">
+        <button data-tab="overview" class="tab-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-emerald-700 text-white">Overview</button>
+        <button data-tab="users" class="tab-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-gray-100 text-gray-700">Users</button>
+        <button data-tab="wallet" class="tab-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-gray-100 text-gray-700">Wallet Requests</button>
+        <button data-tab="jobs" class="tab-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-gray-100 text-gray-700">Jobs &amp; Proofs</button>
+        <button data-tab="config" class="tab-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-gray-100 text-gray-700">App Control (Update / Maint.)</button>
+      </div>
+    </header>
+
+    <main class="max-w-7xl w-full mx-auto p-4 space-y-6 flex-1">
+      <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-gray-900 text-white text-sm shadow-lg"></div>
+
+      <!-- OVERVIEW -->
+      <section id="tab-overview" class="tab-panel space-y-4">
+        <div class="grid grid-cols-2 md:grid-cols-5 gap-3">
+          <div class="bg-white border border-gray-200 rounded-2xl p-4"><p class="text-xs text-gray-500">Total Users</p><p id="stat-users" class="text-2xl font-bold tabular mt-1">0</p></div>
+          <div class="bg-white border border-gray-200 rounded-2xl p-4"><p class="text-xs text-gray-500">Banned Users</p><p id="stat-banned" class="text-2xl font-bold text-red-600 tabular mt-1">0</p></div>
+          <div class="bg-white border border-gray-200 rounded-2xl p-4"><p class="text-xs text-gray-500">Open Jobs</p><p id="stat-jobs" class="text-2xl font-bold text-emerald-700 tabular mt-1">0</p></div>
+          <div class="bg-white border border-gray-200 rounded-2xl p-4"><p class="text-xs text-gray-500">Pending Wallet Req</p><p id="stat-wallet" class="text-2xl font-bold text-amber-600 tabular mt-1">0</p></div>
+          <div class="bg-white border border-gray-200 rounded-2xl p-4"><p class="text-xs text-gray-500">Total User Balances</p><p id="stat-balance" class="text-2xl font-bold text-sky-700 tabular mt-1">৳0</p></div>
+        </div>
+        <div class="bg-white border border-gray-200 rounded-2xl p-5">
+          <h2 class="font-bold text-base mb-2">Quick Setup Checklist</h2>
+          <ul class="text-sm text-gray-600 space-y-1.5 list-disc pl-5">
+            <li>Make sure <strong>Cloud Firestore</strong> database is created in Firebase Console for <code>nearning-xone-4task</code> and <code>firestore.rules</code> is published.</li>
+            <li>Deploy <code>worker.js</code> to <code>https://kajkori.ngmods503.workers.dev</code> with <code>d1</code> and <code>r2</code> bindings.</li>
+            <li>Use the <strong>Users</strong> tab to ban/unban, adjust Taka balances, verify posters, or reset single-device binding.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- USERS -->
+      <section id="tab-users" class="tab-panel hidden space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <input id="user-search" type="search" placeholder="Search user by name, email, uid, or deviceId..." class="w-full md:w-96 px-4 py-2 rounded-xl bg-white border border-gray-200 text-sm focus:outline-none focus:border-emerald-600" />
+          <span id="users-count" class="text-xs text-gray-500"></span>
+        </div>
+        <div id="users-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </section>
+
+      <!-- WALLET REQUESTS -->
+      <section id="tab-wallet" class="tab-panel hidden space-y-4">
+        <div class="flex items-center gap-2">
+          <button id="filter-pending" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-900">Pending Only</button>
+          <button id="filter-all-tx" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-gray-100 text-gray-700">All Transactions</button>
+        </div>
+        <div id="tx-list" class="space-y-2.5"></div>
+      </section>
+
+      <!-- JOBS & PROOFS -->
+      <section id="tab-jobs" class="tab-panel hidden space-y-4">
+        <div id="jobs-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </section>
+
+      <!-- APP CONTROL -->
+      <section id="tab-config" class="tab-panel hidden space-y-4">
+        <div class="bg-white border border-gray-200 rounded-2xl p-5 max-w-2xl space-y-4">
+          <h2 class="font-bold text-lg">Maintenance &amp; In-App Update Control</h2>
+          <label class="flex items-center gap-2.5 text-sm font-medium">
+            <input id="cfg-maint" type="checkbox" class="w-4 h-4 accent-emerald-700" />
+            Enable Maintenance Mode
+          </label>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div><label class="text-xs font-semibold text-gray-600">Maintenance Title</label><input id="cfg-m-title" class="w-full mt-1 px-3 py-2 rounded-lg border border-gray-200 text-sm" /></div>
+            <div><label class="text-xs font-semibold text-gray-600">ETA Label</label><input id="cfg-m-eta" class="w-full mt-1 px-3 py-2 rounded-lg border border-gray-200 text-sm" /></div>
+          </div>
+          <div><label class="text-xs font-semibold text-gray-600">Maintenance Message</label><textarea id="cfg-m-msg" rows="2" class="w-full mt-1 px-3 py-2 rounded-lg border border-gray-200 text-sm"></textarea></div>
+          <hr class="border-gray-200" />
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div><label class="text-xs font-semibold text-gray-600">Latest Version Code</label><input id="cfg-vcode" type="number" class="w-full mt-1 px-3 py-2 rounded-lg border border-gray-200 text-sm" /></div>
+            <div><label class="text-xs font-semibold text-gray-600">Version Name</label><input id="cfg-vname" class="w-full mt-1 px-3 py-2 rounded-lg border border-gray-200 text-sm" /></div>
+            <div class="flex items-end pb-2"><label class="flex items-center gap-2 text-sm font-medium"><input id="cfg-force" type="checkbox" class="w-4 h-4 accent-emerald-700" /> Force Update</label></div>
+          </div>
+          <div><label class="text-xs font-semibold text-gray-600">APK Download URL</label><input id="cfg-apk-url" class="w-full mt-1 px-3 py-2 rounded-lg border border-gray-200 text-sm" /></div>
+          <div><label class="text-xs font-semibold text-gray-600">Release Notes</label><textarea id="cfg-notes" rows="3" class="w-full mt-1 px-3 py-2 rounded-lg border border-gray-200 text-sm"></textarea></div>
+          <div class="flex flex-wrap gap-2.5">
+            <button id="btn-save-firestore" class="px-4 py-2.5 rounded-xl bg-emerald-700 text-white text-sm font-semibold hover:bg-emerald-800">Save to Firestore</button>
+            <button id="btn-save-r2" class="px-4 py-2.5 rounded-xl bg-sky-700 text-white text-sm font-semibold hover:bg-sky-800">Push to Cloudflare R2 (version.json)</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- User Detail Modal -->
+  <div id="user-modal" class="hidden fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 space-y-4 border border-gray-200">
+      <div class="flex items-start justify-between">
+        <div>
+          <h3 id="um-name" class="text-lg font-bold"></h3>
+          <p id="um-email" class="text-xs text-gray-500"></p>
+          <p id="um-uid" class="text-[11px] text-gray-400 font-mono mt-0.5"></p>
+        </div>
+        <button id="um-close" class="text-gray-400 hover:text-gray-700 text-xl">&times;</button>
+      </div>
+      <div class="grid grid-cols-3 gap-2 text-center bg-gray-50 p-3 rounded-xl border border-gray-200">
+        <div><p class="text-[11px] text-gray-500">Available</p><p id="um-avail" class="font-bold text-emerald-700 tabular"></p></div>
+        <div><p class="text-[11px] text-gray-500">Escrow</p><p id="um-escrow" class="font-bold text-sky-700 tabular"></p></div>
+        <div><p class="text-[11px] text-gray-500">Pending</p><p id="um-pending" class="font-bold text-amber-700 tabular"></p></div>
+      </div>
+      <div class="text-xs text-gray-600 space-y-1 bg-gray-50 p-3 rounded-xl border border-gray-200">
+        <p><strong>Device ID:</strong> <span id="um-device" class="font-mono"></span></p>
+        <p><strong>Completed:</strong> <span id="um-done"></span> · <strong>Posted:</strong> <span id="um-posted"></span> · <strong>Rejected:</strong> <span id="um-rej"></span></p>
+      </div>
+      <div class="flex gap-2">
+        <input id="um-delta" type="number" placeholder="৳ Amount (+/-)" class="flex-1 px-3 py-2 rounded-lg border border-gray-200 text-sm" />
+        <button id="um-apply-bal" class="px-4 py-2 rounded-lg bg-emerald-700 text-white text-sm font-semibold">Adjust Balance</button>
+      </div>
+      <div class="space-y-2">
+        <input id="um-ban-reason" type="text" placeholder="Ban reason (if banning)..." class="w-full px-3 py-2 rounded-lg border border-gray-200 text-sm" />
+        <div class="flex flex-wrap gap-2">
+          <button id="um-toggle-ban" class="flex-1 py-2 rounded-lg bg-red-600 text-white text-sm font-semibold">Ban User</button>
+          <button id="um-toggle-verify" class="flex-1 py-2 rounded-lg bg-sky-600 text-white text-sm font-semibold">Toggle Verified</button>
+          <button id="um-unbind" class="flex-1 py-2 rounded-lg bg-gray-800 text-white text-sm font-semibold">Reset Device</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js";
+    import { getFirestore, collection, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, runTransaction, query, orderBy, limit } from "https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: ["AIzaSyCHPj1qEyLo", "VsRusZ9fVMoazA1D5hzjEhE"].join(""),
+      authDomain: "nearning-xone-4task.firebaseapp.com",
+      projectId: "nearning-xone-4task",
+      storageBucket: "nearning-xone-4task.firebasestorage.app",
+      appId: "1:131319363465:android:9de6526ad181a105705358"
+    };
+    const WORKER_ORIGIN = "https://kajkori.ngmods503.workers.dev";
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let allUsers = [], allTxs = [], allJobs = [], selectedUser = null, txPendingOnly = true;
+
+    const $ = (id) => document.getElementById(id);
+    const toast = (msg) => {
+      const el = $("toast"); el.textContent = msg; el.classList.remove("hidden");
+      setTimeout(() => el.classList.add("hidden"), 3200);
+    };
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => { b.className = "tab-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-gray-100 text-gray-700"; });
+        btn.className = "tab-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-emerald-700 text-white";
+        document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
+        $("tab-" + btn.dataset.tab).classList.remove("hidden");
+      });
+    });
+
+    $("btn-google-login").onclick = async () => {
+      $("auth-error").classList.add("hidden");
+      try { await signInWithPopup(auth, new GoogleAuthProvider()); }
+      catch (e) { $("auth-error").textContent = e.message; $("auth-error").classList.remove("hidden"); }
+    };
+    $("btn-logout").onclick = () => signOut(auth);
+
+    onAuthStateChanged(auth, async (user) => {
+      if (!user) { $("auth-gate").classList.remove("hidden"); $("app").classList.add("hidden"); return; }
+      $("admin-email").textContent = user.email;
+      $("auth-gate").classList.add("hidden");
+      $("app").classList.remove("hidden");
+      await loadAll();
+    });
+
+    async function loadAll() {
+      try {
+        const [uSnap, tSnap, jSnap, cSnap] = await Promise.all([
+          getDocs(query(collection(db, "users"), limit(200))),
+          getDocs(query(collection(db, "transactions"), orderBy("createdAt", "desc"), limit(200))),
+          getDocs(query(collection(db, "jobs"), orderBy("createdAt", "desc"), limit(100))),
+          getDoc(doc(db, "app_config", "remote"))
+        ]);
+        allUsers = uSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+        allTxs = tSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+        allJobs = jSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+        renderOverview(); renderUsers(); renderTxs(); renderJobs();
+        if (cSnap.exists()) fillConfig(cSnap.data());
+        else {
+          const r = await fetch(`${WORKER_ORIGIN}/version.json`).then(r => r.json()).catch(() => null);
+          if (r) fillConfig(r);
+        }
+      } catch (e) {
+        toast("Error loading Firestore: " + e.message);
+      }
+    }
+
+    $("btn-refresh").onclick = loadAll;
+
+    function renderOverview() {
+      $("stat-users").textContent = allUsers.length;
+      $("stat-banned").textContent = allUsers.filter(u => u.isBanned).length;
+      $("stat-jobs").textContent = allJobs.filter(j => j.status === "OPEN").length;
+      $("stat-wallet").textContent = allTxs.filter(t => t.status === "Pending Admin").length;
+      const sum = allUsers.reduce((acc, u) => acc + (Number(u.availableBalance) || 0), 0);
+      $("stat-balance").textContent = `৳${sum.toFixed(0)}`;
+    }
+
+    function renderUsers() {
+      const q = ($("user-search").value || "").toLowerCase();
+      const filtered = allUsers.filter(u =>
+        !q || (u.name || "").toLowerCase().includes(q) || (u.email || "").toLowerCase().includes(q) || (u.uid || "").toLowerCase().includes(q) || (u.boundDeviceId || "").toLowerCase().includes(q)
+      );
+      $("users-count").textContent = `${filtered.length} users`;
+      $("users-list").innerHTML = filtered.map(u => `
+        <div class="bg-white border border-gray-200 rounded-2xl p-4 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <p class="font-semibold text-sm truncate">${u.name || "Unnamed"}</p>
+              ${u.isBanned ? '<span class="px-2 py-0.5 rounded-full bg-red-100 text-red-700 text-[11px] font-semibold">Banned</span>' : ''}
+              ${u.verified ? '<span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-700 text-[11px] font-semibold">Verified</span>' : ''}
+            </div>
+            <p class="text-xs text-gray-500 truncate">${u.email || ""}</p>
+            <p class="text-xs text-gray-600 mt-1 tabular">Avail: <strong>৳${Number(u.availableBalance || 0).toFixed(0)}</strong> · Done: ${u.jobsCompleted || 0} · Posted: ${u.jobsPosted || 0}</p>
+          </div>
+          <button onclick="window.openUser('${u.id}')" class="px-3 py-1.5 rounded-lg bg-gray-900 text-white text-xs font-semibold shrink-0">Manage</button>
+        </div>
+      `).join("");
+    }
+    $("user-search").oninput = renderUsers;
+
+    window.openUser = (id) => {
+      selectedUser = allUsers.find(u => u.id === id);
+      if (!selectedUser) return;
+      $("um-name").textContent = selectedUser.name || "Unnamed";
+      $("um-email").textContent = selectedUser.email || "";
+      $("um-uid").textContent = selectedUser.uid || selectedUser.id;
+      $("um-avail").textContent = `৳${Number(selectedUser.availableBalance || 0).toFixed(2)}`;
+      $("um-escrow").textContent = `৳${Number(selectedUser.escrowBalance || 0).toFixed(2)}`;
+      $("um-pending").textContent = `৳${Number(selectedUser.pendingBalance || 0).toFixed(2)}`;
+      $("um-device").textContent = selectedUser.boundDeviceId || "Not bound";
+      $("um-done").textContent = selectedUser.jobsCompleted || 0;
+      $("um-posted").textContent = selectedUser.jobsPosted || 0;
+      $("um-rej").textContent = selectedUser.jobsRejected || 0;
+      $("um-ban-reason").value = selectedUser.banReason || "";
+      $("um-toggle-ban").textContent = selectedUser.isBanned ? "Unban User" : "Ban User";
+      $("user-modal").classList.remove("hidden");
+    };
+    $("um-close").onclick = () => $("user-modal").classList.add("hidden");
+
+    $("um-apply-bal").onclick = async () => {
+      const delta = Number($("um-delta").value);
+      if (!delta || !selectedUser) return;
+      const newBal = Math.max(0, Number(selectedUser.availableBalance || 0) + delta);
+      await updateDoc(doc(db, "users", selectedUser.id), { availableBalance: newBal });
+      toast(`Balance updated to ৳${newBal}`);
+      $("um-delta").value = ""; $("user-modal").classList.add("hidden"); await loadAll();
+    };
+    $("um-toggle-ban").onclick = async () => {
+      if (!selectedUser) return;
+      const nextBan = !selectedUser.isBanned;
+      await updateDoc(doc(db, "users", selectedUser.id), {
+        isBanned: nextBan,
+        banReason: nextBan ? ($("um-ban-reason").value.trim() || "Policy violation") : ""
+      });
+      toast(nextBan ? "User banned" : "User unbanned");
+      $("user-modal").classList.add("hidden"); await loadAll();
+    };
+    $("um-toggle-verify").onclick = async () => {
+      if (!selectedUser) return;
+      await updateDoc(doc(db, "users", selectedUser.id), { verified: !selectedUser.verified });
+      toast("Verification updated"); $("user-modal").classList.add("hidden"); await loadAll();
+    };
+    $("um-unbind").onclick = async () => {
+      if (!selectedUser) return;
+      if (selectedUser.boundDeviceId) await deleteDoc(doc(db, "device_bindings", selectedUser.boundDeviceId)).catch(() => {});
+      await updateDoc(doc(db, "users", selectedUser.id), { boundDeviceId: "" });
+      toast("Device binding reset"); $("user-modal").classList.add("hidden"); await loadAll();
+    };
+
+    $("filter-pending").onclick = () => { txPendingOnly = true; renderTxs(); };
+    $("filter-all-tx").onclick = () => { txPendingOnly = false; renderTxs(); };
+
+    function renderTxs() {
+      const list = txPendingOnly ? allTxs.filter(t => t.status === "Pending Admin") : allTxs;
+      $("tx-list").innerHTML = list.length ? list.map(t => `
+        <div class="bg-white border border-gray-200 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p class="font-semibold text-sm">${t.title || t.type} · <span class="text-emerald-700 tabular">৳${t.amount}</span></p>
+            <p class="text-xs text-gray-500">${t.note || ""} · UID: <code>${t.userId}</code></p>
+            <span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[11px] font-semibold ${t.status === 'Pending Admin' ? 'bg-amber-100 text-amber-900' : 'bg-gray-100 text-gray-700'}">${t.status}</span>
+          </div>
+          ${t.status === "Pending Admin" ? `
+            <div class="flex gap-2">
+              <button onclick="window.handleTx('${t.id}', true)" class="px-3 py-1.5 rounded-lg bg-emerald-700 text-white text-xs font-semibold">Approve</button>
+              <button onclick="window.handleTx('${t.id}', false)" class="px-3 py-1.5 rounded-lg bg-red-600 text-white text-xs font-semibold">Reject</button>
+            </div>
+          ` : ''}
+        </div>
+      `).join("") : `<div class="bg-white border border-gray-200 rounded-2xl p-6 text-center text-sm text-gray-500">No transactions here.</div>`;
+    }
+
+    window.handleTx = async (txId, approve) => {
+      const txItem = allTxs.find(t => t.id === txId);
+      if (!txItem) return;
+      await runTransaction(db, async (tr) => {
+        const txRef = doc(db, "transactions", txId);
+        const uRef = doc(db, "users", txItem.userId);
+        const uSnap = await tr.get(uRef);
+        const curBal = uSnap.exists() ? Number(uSnap.data().availableBalance || 0) : 0;
+        if (approve) {
+          if (txItem.type === "DEPOSIT") tr.update(uRef, { availableBalance: curBal + Number(txItem.amount) });
+          tr.update(txRef, { status: txItem.type === "WITHDRAW" ? "Paid" : "Completed" });
+        } else {
+          if (txItem.type === "WITHDRAW") tr.update(uRef, { availableBalance: curBal + Number(txItem.amount) });
+          tr.update(txRef, { status: "Rejected" });
+        }
+      });
+      toast(approve ? "Request approved" : "Request rejected");
+      await loadAll();
+    };
+
+    function renderJobs() {
+      $("jobs-list").innerHTML = allJobs.map(j => `
+        <div class="bg-white border border-gray-200 rounded-2xl p-4 space-y-2">
+          <div class="flex justify-between gap-2">
+            <div>
+              <p class="font-semibold text-sm">${j.title}</p>
+              <p class="text-xs text-gray-500">Poster: ${j.posterName} · ${j.takenCount}/${j.maxSlots} taken · ৳${j.rewardAmount}</p>
+            </div>
+            <span class="px-2.5 py-0.5 h-fit rounded-full text-[11px] font-semibold bg-gray-100">${j.status}</span>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="window.setJobStatus('${j.id}', '${j.status === 'OPEN' ? 'PAUSED' : 'OPEN'}')" class="px-3 py-1.5 rounded-lg border border-gray-300 text-xs font-semibold">${j.status === 'OPEN' ? 'Pause Job' : 'Reopen Job'}</button>
+            <button onclick="window.setJobStatus('${j.id}', 'COMPLETED')" class="px-3 py-1.5 rounded-lg bg-gray-900 text-white text-xs font-semibold">Mark Completed</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    window.setJobStatus = async (jobId, status) => {
+      await updateDoc(doc(db, "jobs", jobId), { status });
+      toast(`Job marked ${status}`);
+      await loadAll();
+    };
+
+    function fillConfig(c) {
+      $("cfg-maint").checked = Boolean(c.maintenanceMode);
+      $("cfg-m-title").value = c.maintenanceTitle || "We'll be right back";
+      $("cfg-m-eta").value = c.maintenanceEta || "Back in ~30 min";
+      $("cfg-m-msg").value = c.maintenanceMessage || "";
+      $("cfg-vcode").value = c.latestVersionCode || 7;
+      $("cfg-vname").value = c.latestVersionName || "1.6.0";
+      $("cfg-force").checked = Boolean(c.forceUpdate);
+      $("cfg-apk-url").value = c.apkDownloadUrl || "";
+      $("cfg-notes").value = c.releaseNotes || "";
+    }
+
+    function readConfig() {
+      return {
+        maintenanceMode: $("cfg-maint").checked,
+        maintenanceTitle: $("cfg-m-title").value,
+        maintenanceEta: $("cfg-m-eta").value,
+        maintenanceMessage: $("cfg-m-msg").value,
+        latestVersionCode: Number($("cfg-vcode").value) || 7,
+        latestVersionName: $("cfg-vname").value,
+        forceUpdate: $("cfg-force").checked,
+        apkDownloadUrl: $("cfg-apk-url").value,
+        releaseNotes: $("cfg-notes").value
+      };
+    }
+
+    $("btn-save-firestore").onclick = async () => {
+      await setDoc(doc(db, "app_config", "remote"), readConfig());
+      toast("Saved to Firestore app_config/remote");
+    };
+    $("btn-save-r2").onclick = async () => {
+      const res = await fetch(`${WORKER_ORIGIN}/admin/version`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(readConfig(), null, 2)
+      });
+      toast(res.ok ? "Pushed version.json to Cloudflare R2!" : "R2 push failed: " + res.status);
+    };
+  </script>
+</body>
+</html>
