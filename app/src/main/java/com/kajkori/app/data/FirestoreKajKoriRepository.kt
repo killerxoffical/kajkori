@@ -114,14 +114,12 @@ class FirestoreKajKoriRepository(
     ): Result<JobsPage> = runCatching {
         var query: Query = jobsCol
             .whereEqualTo("status", JobStatus.OPEN.name)
-            .orderBy("createdAt", Query.Direction.DESCENDING)
             .limit(pageSize.toLong())
 
         if (category != JobCategory.ALL) {
             query = jobsCol
                 .whereEqualTo("status", JobStatus.OPEN.name)
                 .whereEqualTo("category", category.name)
-                .orderBy("createdAt", Query.Direction.DESCENDING)
                 .limit(pageSize.toLong())
         }
 
@@ -130,7 +128,9 @@ class FirestoreKajKoriRepository(
         }
 
         val snap = query.get().await()
-        var items = snap.documents.mapNotNull { it.toObject(JobItem::class.java)?.copy(jobId = it.id) }
+        var items = snap.documents
+            .mapNotNull { it.toObject(JobItem::class.java)?.copy(jobId = it.id) }
+            .sortedByDescending { it.createdAt }
 
         val q = searchQuery.trim().lowercase()
         if (q.isNotEmpty()) {
@@ -159,24 +159,24 @@ class FirestoreKajKoriRepository(
         runCatching {
             submissionsCol
                 .whereEqualTo("workerId", uid)
-                .orderBy("takenAt", Query.Direction.DESCENDING)
                 .limit(pageSize.toLong())
                 .get()
                 .await()
                 .documents
                 .mapNotNull { it.toObject(Submission::class.java)?.copy(submissionId = it.id) }
+                .sortedByDescending { it.takenAt }
         }
 
     override suspend fun getMyPostedJobs(uid: String, pageSize: Int): Result<List<JobItem>> =
         runCatching {
             jobsCol
                 .whereEqualTo("posterId", uid)
-                .orderBy("createdAt", Query.Direction.DESCENDING)
                 .limit(pageSize.toLong())
                 .get()
                 .await()
                 .documents
                 .mapNotNull { it.toObject(JobItem::class.java)?.copy(jobId = it.id) }
+                .sortedByDescending { it.createdAt }
         }
 
     override suspend fun getPendingProofCounts(posterId: String): Result<Map<String, Int>> =
@@ -197,24 +197,24 @@ class FirestoreKajKoriRepository(
         runCatching {
             submissionsCol
                 .whereEqualTo("jobId", jobId)
-                .orderBy("takenAt", Query.Direction.DESCENDING)
                 .limit(30)
                 .get()
                 .await()
                 .documents
                 .mapNotNull { it.toObject(Submission::class.java)?.copy(submissionId = it.id) }
+                .sortedByDescending { it.takenAt }
         }
 
     override suspend fun getTransactions(uid: String, pageSize: Int): Result<List<WalletTransaction>> =
         runCatching {
             transactionsCol
                 .whereEqualTo("userId", uid)
-                .orderBy("createdAt", Query.Direction.DESCENDING)
                 .limit(pageSize.toLong())
                 .get()
                 .await()
                 .documents
                 .mapNotNull { it.toObject(WalletTransaction::class.java)?.copy(txId = it.id) }
+                .sortedByDescending { it.createdAt }
         }
 
     override suspend fun takeJob(jobId: String, user: UserProfile): Result<Submission> = runCatching {

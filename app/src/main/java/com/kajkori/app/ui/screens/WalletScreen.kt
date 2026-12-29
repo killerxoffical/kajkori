@@ -79,11 +79,9 @@ import java.util.Locale
 fun WalletScreen(
     user: UserProfile,
     transactions: List<WalletTransaction>,
-    onDepositRequest: (PaymentMethod, String, Double, String) -> Unit,
-    onWithdrawRequest: (PaymentMethod, String, Double) -> Unit
+    onOpenDeposit: () -> Unit,
+    onOpenWithdraw: (PaymentMethod) -> Unit
 ) {
-    var showDepositDialog by remember { mutableStateOf(false) }
-    var showWithdrawDialog by remember { mutableStateOf(false) }
     var quickMethod by remember { mutableStateOf(PaymentMethod.BKASH) }
 
     Column(
@@ -208,7 +206,7 @@ fun WalletScreen(
                             horizontalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             OutlinedButton(
-                                onClick = { showDepositDialog = true },
+                                onClick = onOpenDeposit,
                                 modifier = Modifier
                                     .weight(1f)
                                     .height(44.dp),
@@ -230,7 +228,7 @@ fun WalletScreen(
                                 )
                             }
                             Button(
-                                onClick = { showWithdrawDialog = true },
+                                onClick = { onOpenWithdraw(quickMethod) },
                                 modifier = Modifier
                                     .weight(1f)
                                     .height(44.dp),
@@ -293,7 +291,7 @@ fun WalletScreen(
                                 Surface(
                                     onClick = {
                                         quickMethod = pm
-                                        showWithdrawDialog = true
+                                        onOpenWithdraw(pm)
                                     },
                                     modifier = Modifier.weight(1f),
                                     shape = RoundedCornerShape(50),
@@ -417,135 +415,4 @@ fun WalletScreen(
             item { Spacer(modifier = Modifier.height(6.dp)) }
         }
     }
-
-    if (showDepositDialog) {
-        PaymentRequestDialog(
-            title = "Request Deposit",
-            isDeposit = true,
-            initialMethod = quickMethod,
-            maxAmount = 100000.0,
-            onDismiss = { showDepositDialog = false },
-            onConfirm = { method, number, amount, trxId ->
-                showDepositDialog = false
-                onDepositRequest(method, number, amount, trxId)
-            }
-        )
-    }
-
-    if (showWithdrawDialog) {
-        PaymentRequestDialog(
-            title = "Request Withdraw",
-            isDeposit = false,
-            initialMethod = quickMethod,
-            maxAmount = user.availableBalance,
-            onDismiss = { showWithdrawDialog = false },
-            onConfirm = { method, number, amount, _ ->
-                showWithdrawDialog = false
-                onWithdrawRequest(method, number, amount)
-            }
-        )
-    }
-}
-
-@Composable
-private fun PaymentRequestDialog(
-    title: String,
-    isDeposit: Boolean,
-    initialMethod: PaymentMethod,
-    maxAmount: Double,
-    onDismiss: () -> Unit,
-    onConfirm: (PaymentMethod, String, Double, String) -> Unit
-) {
-    var method by remember { mutableStateOf(initialMethod) }
-    var number by remember { mutableStateOf("") }
-    var amountText by remember { mutableStateOf("") }
-    var trxId by remember { mutableStateOf("") }
-    var error by remember { mutableStateOf<String?>(null) }
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        containerColor = SurfaceWhite,
-        title = { Text(text = title, style = MaterialTheme.typography.titleLarge) },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    PaymentMethod.entries.forEach { pm ->
-                        val selected = pm == method
-                        FilterChip(
-                            selected = selected,
-                            onClick = { method = pm },
-                            label = {
-                                Text(
-                                    text = pm.label,
-                                    color = if (selected) SurfaceWhite else TextPrimary,
-                                    maxLines = 1
-                                )
-                            },
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = EmeraldPrimary,
-                                containerColor = SurfaceSubtle
-                            )
-                        )
-                    }
-                }
-                OutlinedTextField(
-                    value = number,
-                    onValueChange = { number = it.filter(Char::isDigit).take(11); error = null },
-                    singleLine = true,
-                    label = { Text("${method.label} Number") },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
-                    shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier.fillMaxWidth()
-                )
-                OutlinedTextField(
-                    value = amountText,
-                    onValueChange = { amountText = it.filter { c -> c.isDigit() || c == '.' }; error = null },
-                    singleLine = true,
-                    label = { Text("Amount (৳)") },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier.fillMaxWidth()
-                )
-                if (isDeposit) {
-                    OutlinedTextField(
-                        value = trxId,
-                        onValueChange = { trxId = it; error = null },
-                        singleLine = true,
-                        label = { Text("Transaction ID (TrxID)") },
-                        shape = RoundedCornerShape(12.dp),
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
-                if (error != null) {
-                    Text(
-                        text = error!!,
-                        style = MaterialTheme.typography.bodySmall.copy(color = ErrorRed)
-                    )
-                }
-            }
-        },
-        confirmButton = {
-            Button(
-                onClick = {
-                    val amount = amountText.toDoubleOrNull() ?: 0.0
-                    when {
-                        number.length < 11 -> error = "Enter a valid 11-digit number."
-                        amount < 50.0 -> error = "Minimum amount is ৳50."
-                        !isDeposit && amount > maxAmount -> error = "Exceeds available balance."
-                        isDeposit && trxId.trim().length < 5 -> error = "Enter valid TrxID."
-                        else -> onConfirm(method, number, amount, trxId.trim())
-                    }
-                },
-                colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary),
-                shape = RoundedCornerShape(10.dp)
-            ) {
-                Text(text = "Submit Request", color = SurfaceWhite)
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(text = "Cancel", color = TextSecondary)
-            }
-        }
-    )
 }

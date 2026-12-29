@@ -303,54 +303,6 @@ fun ProfileScreen(
                 }
             }
 
-            // Preview controls for Maintenance / Update / Ban Stitch screens
-            Surface(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(16.dp),
-                color = SurfaceSubtle,
-                border = BorderStroke(1.dp, CardBorder)
-            ) {
-                Column(modifier = Modifier.padding(14.dp)) {
-                    Text(
-                        text = "System Screen Previews (${if (isLiveFirebase) "Live Firebase" else "Demo"})",
-                        style = MaterialTheme.typography.labelSmall.copy(color = TextMuted)
-                    )
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        OutlinedButton(
-                            onClick = onPreviewMaintenance,
-                            modifier = Modifier.weight(1f),
-                            shape = RoundedCornerShape(10.dp),
-                            border = BorderStroke(1.dp, CardBorder),
-                            colors = ButtonDefaults.outlinedButtonColors(containerColor = SurfaceWhite)
-                        ) {
-                            Text("Maint.", style = MaterialTheme.typography.labelSmall.copy(color = TextPrimary), maxLines = 1)
-                        }
-                        OutlinedButton(
-                            onClick = onPreviewUpdate,
-                            modifier = Modifier.weight(1f),
-                            shape = RoundedCornerShape(10.dp),
-                            border = BorderStroke(1.dp, CardBorder),
-                            colors = ButtonDefaults.outlinedButtonColors(containerColor = SurfaceWhite)
-                        ) {
-                            Text("Update", style = MaterialTheme.typography.labelSmall.copy(color = EmeraldPrimary), maxLines = 1)
-                        }
-                        OutlinedButton(
-                            onClick = onPreviewSuspended,
-                            modifier = Modifier.weight(1f),
-                            shape = RoundedCornerShape(10.dp),
-                            border = BorderStroke(1.dp, CardBorder),
-                            colors = ButtonDefaults.outlinedButtonColors(containerColor = SurfaceWhite)
-                        ) {
-                            Text("Ban UI", style = MaterialTheme.typography.labelSmall.copy(color = ErrorRed), maxLines = 1)
-                        }
-                    }
-                }
-            }
-
             Spacer(modifier = Modifier.weight(1f))
 
             // Stitch Soft-Red Outlined Sign Out Button

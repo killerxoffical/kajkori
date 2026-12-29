@@ -56,10 +56,12 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.kajkori.app.data.PaymentMethod
 import com.kajkori.app.ui.components.DemoGoogleAccountPickerDialog
 import com.kajkori.app.ui.components.DeviceMismatchDialog
 import com.kajkori.app.ui.components.WelcomeBackDialog
 import com.kajkori.app.ui.screens.AccountSuspendedScreen
+import com.kajkori.app.ui.screens.DepositScreen
 import com.kajkori.app.ui.screens.HomeFeedScreen
 import com.kajkori.app.ui.screens.JobDetailScreen
 import com.kajkori.app.ui.screens.LoginScreen
@@ -74,6 +76,7 @@ import com.kajkori.app.ui.screens.SubmitProofScreen
 import com.kajkori.app.ui.screens.UpdateDownloadingScreen
 import com.kajkori.app.ui.screens.UpdateScreen
 import com.kajkori.app.ui.screens.WalletScreen
+import com.kajkori.app.ui.screens.WithdrawScreen
 import com.kajkori.app.ui.theme.AppBackground
 import com.kajkori.app.ui.theme.CardBorder
 import com.kajkori.app.ui.theme.EmeraldPrimary
@@ -332,8 +335,36 @@ fun KajKoriApp(vm: KajKoriViewModel = viewModel()) {
                     WalletScreen(
                         user = user,
                         transactions = state.transactions,
-                        onDepositRequest = vm::requestDeposit,
-                        onWithdrawRequest = vm::requestWithdraw
+                        onOpenDeposit = { navController.navigate("deposit") },
+                        onOpenWithdraw = { method -> navController.navigate("withdraw/${method.name}") }
+                    )
+                }
+
+                composable("deposit") {
+                    DepositScreen(
+                        user = user,
+                        onBack = { navController.popBackStack() },
+                        onSubmitDeposit = { method, number, amount, trxId ->
+                            vm.requestDeposit(method, number, amount, trxId)
+                            navController.popBackStack()
+                        }
+                    )
+                }
+
+                composable(
+                    route = "withdraw/{method}",
+                    arguments = listOf(navArgument("method") { type = NavType.StringType })
+                ) { entry ->
+                    val methodName = entry.arguments?.getString("method") ?: PaymentMethod.BKASH.name
+                    val initMethod = runCatching { PaymentMethod.valueOf(methodName) }.getOrDefault(PaymentMethod.BKASH)
+                    WithdrawScreen(
+                        user = user,
+                        initialMethod = initMethod,
+                        onBack = { navController.popBackStack() },
+                        onSubmitWithdraw = { method, number, amount ->
+                            vm.requestWithdraw(method, number, amount)
+                            navController.popBackStack()
+                        }
                     )
                 }
 
