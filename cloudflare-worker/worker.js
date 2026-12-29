@@ -20,7 +20,7 @@ const DEFAULT_VERSION_JSON = {
   maintenanceEta: "Back in ~30 min",
   latestVersionCode: 8,
   latestVersionName: "1.7.0",
-  hotUpdateId: 3,
+  hotUpdateId: 4,
   forceUpdate: false,
   apkDownloadUrl: "https://kajkori.ngmods503.workers.dev/KajKori-latest.apk",
   releaseNotes:

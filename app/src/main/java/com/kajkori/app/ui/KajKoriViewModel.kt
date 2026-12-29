@@ -117,10 +117,25 @@ class KajKoriViewModel : ViewModel() {
         deviceId = AuthHelper.getDeviceId(context)
         checkRemoteConfig()
         viewModelScope.launch {
+            // 1. Instant auto-login if FirebaseAuth already has a signed-in user on this phone
+            if (AuthHelper.isLiveGoogleSignInConfigured) {
+                val fbUser = FirebaseAuth.getInstance().currentUser
+                if (fbUser != null && !fbUser.email.isNullOrBlank()) {
+                    val candidate = GoogleAccountCandidate(
+                        uid = fbUser.uid,
+                        name = fbUser.displayName ?: fbUser.email!!.substringBefore("@"),
+                        email = fbUser.email!!,
+                        photoUrl = fbUser.photoUrl?.toString().orEmpty()
+                    )
+                    completeGoogleSignIn(candidate, isAuto = true)
+                    return@launch
+                }
+            }
+
             val boundEmail = repository.getDeviceBoundAccount(deviceId)
             _uiState.update { it.copy(boundMaskedEmail = boundEmail?.let(::maskEmail)) }
 
-            // Auto-login silently if this device already has a linked Google account
+            // 2. Fallback silent Credential Manager login if app data was cleared
             if (AuthHelper.isLiveGoogleSignInConfigured && boundEmail != null) {
                 attemptLiveGoogleSignIn(context, onlyAuthorized = true)
             } else if (!repository.isUsingFirebase && boundEmail != null) {
@@ -209,9 +224,14 @@ class KajKoriViewModel : ViewModel() {
                             currentUser = res.user,
                             boundMaskedEmail = maskEmail(res.user.email),
                             isSigningIn = false,
-                            welcomeBackUser = res.user,
+                            welcomeBackUser = if (isAuto) null else res.user,
                             isAutoLoginPopup = isAuto || res.isReturning
                         )
+                    }
+                    if (!isAuto) {
+                        appContext?.let { ctx ->
+                            com.kajkori.app.data.NotificationHelper.showWelcomeNotification(ctx, res.user.name)
+                        }
                     }
                     loadAllDashboardData(resetJobs = true)
                 }
